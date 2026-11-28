@@ -3668,6 +3668,32 @@
       "mailingEligible": true,
       "createdAt": "2026-11-28T18:43:08.567Z",
       "updatedAt": "2026-11-28T18:43:08.567Z"
+    },
+    {
+      "customerId": "manual-514535b0-fd33-409d-8806-54c7d084dd80",
+      "name": "Christopher Rusch",
+      "companyAttention": "",
+      "email": "",
+      "phone": "",
+      "shippingAddress": {
+        "address1": "1016 N. Maple Ave.",
+        "address2": "",
+        "city": "Royal Oak",
+        "state": "MI",
+        "postalCode": "48067-1220",
+        "country": "US"
+      },
+      "sources": [
+        "Manual"
+      ],
+      "stripeCustomerId": null,
+      "mailerLite": null,
+      "sales": [],
+      "notes": "",
+      "status": "active",
+      "mailingEligible": false,
+      "createdAt": "2026-11-28T19:02:10.240Z",
+      "updatedAt": "2026-11-28T19:02:10.240Z"
     }
   ]
 }
