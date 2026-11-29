@@ -421,7 +421,7 @@
       "description": "Make your coffee or tea an extra treat in this multicolored and wavy designed mug. Tall for larger drinks, one of a kind and artisa - this mug will make your beverage a little more special. Handmade on my potter's wheel. Microwave and dishwasher safe.",
       "price": 20,
       "currency": "USD",
-      "inventory": 0,
+      "inventory": 1,
       "collection": "Kitchen",
       "sortOrder": 10,
       "colors": [],
@@ -463,7 +463,7 @@
       "etsyListed": true,
       "stripeProductId": "prod_V3lTmj5tzy76Hk",
       "stripePriceId": "price_1U5DxqDTEEQD8p6Z7yrKdev8",
-      "fulfillmentStatus": "pending-shipment"
+      "fulfillmentStatus": "available"
     },
     {
       "id": "celadon-ceramic-container-elegant-rustic-modern-storage-solution1",
