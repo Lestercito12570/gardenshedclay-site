@@ -1490,6 +1490,51 @@
       "etsyListed": true,
       "stripeProductId": "prod_ViNEPiPp5rpevL",
       "stripePriceId": "price_1UgwUQDTEEQD8p6Z59oPd4SA"
+    },
+    {
+      "id": "beachy-serving-platter",
+      "name": "Beachy Serving Platter",
+      "slug": "beachy-serving-platter",
+      "description": "A handmade stoneware serving platter in a glaze combination evocative of waves on a beach.  Wheel-thrown and fired in my studio. Microwave and dishwasher safe. Dia 9\".",
+      "price": 20,
+      "currency": "USD",
+      "inventory": 1,
+      "fulfillmentStatus": "available",
+      "collection": "Kitchen",
+      "sortOrder": 10,
+      "colors": [],
+      "dishwasherSafe": true,
+      "microwaveSafe": true,
+      "tags": [
+        "Ceramic_Plate",
+        "Handmade_ceramic",
+        "Pottery",
+        "beach",
+        "ocean",
+        "seaside",
+        "waves",
+        "serving_platter"
+      ],
+      "readyToShip": true,
+      "leadTime": "",
+      "shipping": {
+        "type": "flat-rate",
+        "price": 0
+      },
+      "images": [
+        "product-images/beachy-serving-platter-01.jpg",
+        "product-images/beachy-serving-platter-02.jpg",
+        "product-images/beachy-serving-platter-03.jpg",
+        "product-images/beachy-serving-platter-04.jpg",
+        "product-images/beachy-serving-platter-05.jpg",
+        "product-images/beachy-serving-platter-06.jpg",
+        "product-images/beachy-serving-platter-07.jpg"
+      ],
+      "featured": false,
+      "published": true,
+      "etsyListed": true,
+      "stripeProductId": "prod_ViNFyfecyka6U5",
+      "stripePriceId": "price_1UgwV9DTEEQD8p6Zot2uckR2"
     }
   ]
 }
