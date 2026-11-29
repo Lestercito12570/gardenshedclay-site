@@ -1535,6 +1535,55 @@
       "etsyListed": true,
       "stripeProductId": "prod_ViNFyfecyka6U5",
       "stripePriceId": "price_1UgwV9DTEEQD8p6Zot2uckR2"
+    },
+    {
+      "id": "deep-blue-wheel-thrown-bowl",
+      "name": "Deep blue wheel-thrown bowl",
+      "slug": "deep-blue-wheel-thrown-bowl",
+      "description": "A stunning, deep blue bowl handmade on my potters wheel. Glazed in a smooth, glossy blue to violet glaze, it is food, dishwasher and microwave safe. This is approximately 5.5\" x 2\" with a flat bottom. It would be ideal to serve as an appetizer bowl for friends and guests, use as a regular bowl or ideal as a bowl for one of your pets!",
+      "price": 20,
+      "currency": "USD",
+      "inventory": 1,
+      "fulfillmentStatus": "available",
+      "collection": "Kitchen",
+      "sortOrder": 10,
+      "colors": [],
+      "dishwasherSafe": true,
+      "microwaveSafe": true,
+      "tags": [
+        "ramekin",
+        "bakeware",
+        "pottery_ramekin",
+        "baking_pottery",
+        "pottery",
+        "ceramic",
+        "stoneware",
+        "pet",
+        "dog_bowl",
+        "cat_bowl",
+        "serving_bowl",
+        "appetizer",
+        "deep_blue"
+      ],
+      "readyToShip": true,
+      "leadTime": "",
+      "shipping": {
+        "type": "flat-rate",
+        "price": 0
+      },
+      "images": [
+        "product-images/deep-blue-wheel-thrown-bowl-01.jpg",
+        "product-images/deep-blue-wheel-thrown-bowl-02.jpg",
+        "product-images/deep-blue-wheel-thrown-bowl-03.jpg",
+        "product-images/deep-blue-wheel-thrown-bowl-04.jpg",
+        "product-images/deep-blue-wheel-thrown-bowl-05.jpg",
+        "product-images/deep-blue-wheel-thrown-bowl-06.jpg"
+      ],
+      "featured": false,
+      "published": true,
+      "etsyListed": true,
+      "stripeProductId": "prod_ViNGPmnWJKajtd",
+      "stripePriceId": "price_1UgwVmDTEEQD8p6ZYBx8kYI2"
     }
   ]
 }
