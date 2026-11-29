@@ -1444,6 +1444,52 @@
       "etsyListed": false,
       "stripeProductId": "prod_VZJYsUO7v5cQ4v",
       "stripePriceId": "price_1UYAyBDTEEQD8p6ZbG10Jof0"
+    },
+    {
+      "id": "celadon-serving-bowl",
+      "name": "Celadon Serving Bowl",
+      "slug": "celadon-serving-bowl",
+      "description": "A beautiful celadon serving bowl. Handmade and wheel-thrown on my potter's wheel. Microwave and dishwasher safe. Funtional handmade pottery. Dia. approx 8\".",
+      "price": 20,
+      "currency": "USD",
+      "inventory": 1,
+      "fulfillmentStatus": "available",
+      "collection": "Kitchen",
+      "sortOrder": 10,
+      "colors": [],
+      "dishwasherSafe": true,
+      "microwaveSafe": true,
+      "tags": [
+        "gardenshedclay",
+        "celadon",
+        "stoneware",
+        "ceramic",
+        "pottery",
+        "studiopottery",
+        "handmade_pottery",
+        "serving_dish",
+        "serving_plate",
+        "bowl"
+      ],
+      "readyToShip": true,
+      "leadTime": "",
+      "shipping": {
+        "type": "flat-rate",
+        "price": 0
+      },
+      "images": [
+        "product-images/celadon-serving-bowl-01.jpg",
+        "product-images/celadon-serving-bowl-02.jpg",
+        "product-images/celadon-serving-bowl-03.jpg",
+        "product-images/celadon-serving-bowl-04.jpg",
+        "product-images/celadon-serving-bowl-05.jpg",
+        "product-images/celadon-serving-bowl-06.jpg"
+      ],
+      "featured": false,
+      "published": true,
+      "etsyListed": true,
+      "stripeProductId": "prod_ViNEPiPp5rpevL",
+      "stripePriceId": "price_1UgwUQDTEEQD8p6Z59oPd4SA"
     }
   ]
 }
