@@ -194,9 +194,11 @@
       if (role === "importer") {
         fields.querySelector('[data-field="region"]').required = false;
         fields.querySelector('[data-field="postal"]').required = false;
-        const email = fields.querySelector('[data-field="email"]');
-        email.required = false;
-        email.parentElement.firstChild.textContent = "Email (optional)";
+        for (const [field, label] of [["phone", "Phone"], ["email", "Email"]]) {
+          const input = fields.querySelector('[data-field="' + field + '"]');
+          input.required = false;
+          input.parentElement.firstChild.textContent = label + " (optional)";
+        }
         const countryLabel = document.createElement("label");
         countryLabel.textContent = "Destination country";
         const country = document.createElement("input");
