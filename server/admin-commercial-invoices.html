@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commercial Invoices | Garden Shed Clay Admin</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0 auto; padding: 2rem 1rem; max-width: 65rem; background: #f8f6f1; color: #27251f; font: 1rem system-ui, sans-serif; }
+    h1, h2 { font-family: Georgia, serif; }
+    a { color: #563b28; }
+    fieldset { min-width: 0; margin: 0 0 1rem; padding: 1rem; border: 1px solid #c5baab; border-radius: .4rem; background: white; }
+    legend { padding: 0 .35rem; font-weight: 650; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .85rem; }
+    .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
+    label { display: block; }
+    input:not([type=checkbox]), select, textarea { display: block; width: 100%; margin-top: .25rem; padding: .5rem; border: 1px solid #897d6f; border-radius: .25rem; font: inherit; color: inherit; background: white; }
+    textarea { resize: vertical; }
+    button { padding: .55rem .85rem; border: 1px solid #563b28; border-radius: .3rem; background: white; color: #563b28; font: inherit; cursor: pointer; }
+    button[type=submit], #print { background: #563b28; color: white; }
+    .hint { font-size: .9rem; }
+    #invoice { margin-top: 2rem; background: white; padding: 1.25rem; overflow-wrap: anywhere; }
+    #invoice h2 { margin: 0; font-size: 1.65rem; }
+    #invoice h3 { margin: 1rem 0 .35rem; }
+    #invoice p { margin: .35rem 0; }
+    .parties p { white-space: pre-line; }
+    .meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem 1rem; margin: 1rem 0; }
+    dt { font-weight: 650; }
+    dd { margin: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: .9em; }
+    th, td { border: 1px solid #8a8176; text-align: left; padding: .35rem; vertical-align: top; }
+    td:nth-child(2) { white-space: pre-line; }
+    .money { text-align: right; white-space: nowrap; }
+    .table-scroll { overflow-x: auto; }
+    .signatures { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.8rem; }
+    .signatures div { flex: 1 1 10rem; border-top: 1px solid; padding-top: .25rem; }
+    @page { size: letter; margin: .5in; }
+    @media print {
+      body { margin: 0; padding: 0; max-width: none; background: white; color: black; font-size: 10pt; }
+      .screen-only { display: none !important; }
+      #invoice { margin: 0; padding: 0; }
+      #invoice h2 { font-size: 18pt; }
+      .table-scroll { overflow: visible; }
+      .parties, .signatures, .declarations, tr { break-inside: avoid; }
+      thead { display: table-header-group; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="screen-only">
+      <a href="/admin">← Back to Product Admin</a>
+      <h1>Commercial Invoices</h1>
+      <p>Prepare a commercial invoice for an international shipment from the United States. Entries stay on this page until you print or save a PDF.</p>
+    </header>
+    <form id="invoice-form" class="screen-only" method="post">
+      <fieldset>
+        <legend>Shipment</legend>
+        <div class="grid">
+          <label>Invoice number<input name="number" required maxlength="48" placeholder="INV-2026-001"></label>
+          <label>Date of export<input name="date" type="date" required></label>
+          <label>Carrier / service<input name="carrier" list="carrier-services" required maxlength="120"></label>
+          <datalist id="carrier-services">
+            <option value="USPS Priority Mail International"></option>
+            <option value="USPS First-Class Package International Service"></option>
+            <option value="USPS Priority Mail Express International"></option>
+          </datalist>
+          <label>Category of item<select name="category"><option>Commercial</option><option>Gift</option><option>Other</option></select></label>
+          <label>Reason for export<input name="reason" required maxlength="180" placeholder="Sale of Original Artwork"></label>
+          <label>Number of packages<input name="packages" type="number" min="1" max="999" step="1" value="1" required></label>
+          <label>Total gross weight<input name="gross" type="number" min="0.01" max="9999" step="0.01" required></label>
+          <label>Total net weight<input name="net" type="number" min="0.01" max="9999" step="0.01" required></label>
+          <label>Weight unit<select name="unit"><option value="lb">Pounds (lb)</option><option value="kg">Kilograms (kg)</option></select></label>
+          <label>Shipping &amp; insurance (USD)<input name="shipping" type="number" min="0" max="999999.99" step="0.01" value="0.00" required></label>
+        </div>
+        <p class="hint">Currency USD · DAP (Delivered at Place)</p>
+      </fieldset>
+      <div class="pair" id="parties"></div>
+      <fieldset>
+        <legend>Goods</legend>
+        <div id="items"></div>
+        <button id="add-item" type="button">Add line item</button>
+      </fieldset>
+      <fieldset>
+        <legend>Declarations and signature</legend>
+        <div class="grid">
+          <label>Printed name<input name="signer" required maxlength="100"></label>
+          <label>Title<input name="title" required maxlength="100"></label>
+        </div>
+        <div id="canada-origin">
+          <p><label><input name="originStatement" type="checkbox"> Include the optional CUSMA / USMCA origin statement</label></p>
+        <p class="hint">Include this only when you can substantiate preferential origin. If a formal certification is required, use the <a href="https://www.cbsa-asfc.gc.ca/publications/dm-md/d11/d11-4-14-eng.html#appF" target="_blank" rel="noopener noreferrer">CBSA certification requirements</a>.</p>
+        </div>
+        <p class="hint">Complete any separate customs forms required by your carrier and destination.</p>
+      </fieldset>
+      <button type="submit">Generate preview</button>
+      <button id="print" type="button" disabled>Print / Save PDF</button>
+      <p id="status" role="status"></p>
+    </form>
+
+    <article id="invoice" hidden aria-labelledby="invoice-heading">
+      <h2 id="invoice-heading" tabindex="-1">Commercial Invoice</h2>
+      <p id="route-output"></p>
+      <p>Currency: USD ($) · Incoterms: DAP (Delivered at Place)</p>
+      <dl class="meta" id="shipment-output"></dl>
+      <div class="pair parties">
+        <div><h3>Exporter / Sender</h3><p id="exporter-output"></p></div>
+        <div><h3>Importer / Recipient</h3><p id="importer-output"></p></div>
+      </div>
+      <h3>Goods</h3>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Qty</th><th scope="col">Detailed description of goods</th><th scope="col">HS tariff code</th><th scope="col">Origin</th><th scope="col">Unit value</th><th scope="col">Total (USD)</th></tr></thead>
+          <tbody id="goods-output"></tbody>
+          <tfoot>
+            <tr><th scope="row" colspan="5">Subtotal (declared customs value)</th><td class="money" id="subtotal"></td></tr>
+            <tr><th scope="row" colspan="5">Shipping &amp; insurance</th><td class="money" id="shipping-output"></td></tr>
+            <tr><th scope="row" colspan="5">Total invoice value (USD)</th><td class="money" id="total"></td></tr>
+          </tfoot>
+        </table>
+      </div>
+      <p>Import duties, applicable import taxes and brokerage or handling fees are payable by the recipient if assessed.</p>
+      <section class="declarations">
+        <div id="origin-output" hidden>
+          <h3>CUSMA / USMCA Origin Statement</h3>
+          <p>I certify that the goods described in this document qualify as originating in the United States and the information contained in this document is true and accurate. I assume responsibility for proving such representations and agree to maintain and present upon request, or to make available during a verification visit, documentation necessary to support this certification.</p>
+        </div>
+        <h3>Exporter Declaration</h3>
+        <p>I hereby certify that the information on this invoice is true and correct and that the contents and value of this shipment are as stated above. No undeclared dangerous goods are enclosed.</p>
+      </section>
+      <div class="signatures">
+        <div>Signature of Exporter / Shipper</div>
+        <div><span id="signer-output"></span><br>Printed Name &amp; Title</div>
+        <div>Date Signed</div>
+      </div>
+    </article>
+  </main>
+
+  <template id="party-template">
+    <fieldset>
+      <legend></legend>
+      <div class="grid">
+        <label>Name / organization<input data-field="name" maxlength="120" required></label>
+        <label>Street address<input data-field="street" maxlength="160" required></label>
+        <label>Address line 2<input data-field="suite" maxlength="100"></label>
+        <label>City<input data-field="city" maxlength="100" required></label>
+        <label>State / province<input data-field="region" maxlength="80" required></label>
+        <label>ZIP / postal code<input data-field="postal" maxlength="20" required></label>
+        <label>Phone<input data-field="phone" type="tel" maxlength="40" required></label>
+        <label>Email<input data-field="email" type="email" maxlength="160" required></label>
+      </div>
+    </fieldset>
+  </template>
+
+  <template id="item-template">
+    <fieldset class="item">
+      <legend>Line item</legend>
+      <div class="grid">
+        <label>Quantity<input name="qty" type="number" min="1" max="99999" step="1" value="1" required></label>
+        <label>HS tariff code<input name="hs" maxlength="14" pattern="[0-9]{4}\.?[0-9]{2}(\.?[0-9]{2}){0,2}" placeholder="6913.90.90" title="Enter 6, 8 or 10 digits, optionally separated by periods" required></label>
+        <label>Country of origin<input name="origin" maxlength="80" value="United States (USA)" required></label>
+        <label>Unit value (USD)<input name="value" type="number" min="0.01" max="999999.99" step="0.01" required></label>
+      </div>
+      <p><label>Detailed description of goods<textarea name="description" rows="3" maxlength="1200" required placeholder="One-of-a-kind handmade glazed ceramic decorative wall plaque. Include material and intended use."></textarea></label></p>
+      <button type="button" class="remove-item">Remove line item</button>
+    </fieldset>
+  </template>
+
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const form = byId("invoice-form");
+    const items = byId("items");
+    const invoice = byId("invoice");
+    const print = byId("print");
+    const statusMessage = byId("status");
+    const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+    const currency = (cents) => usd.format(cents / 100);
+    const cents = (value) => Math.round(Number(value) * 100);
+
+    for (const [role, label] of [["exporter", "Exporter / Sender (USA)"], ["importer", "Importer / Recipient"]]) {
+      const fields = byId("party-template").content.cloneNode(true);
+      fields.querySelector("legend").textContent = label;
+      for (const input of fields.querySelectorAll("input")) {
+        input.name = role + "-" + input.dataset.field;
+      }
+      if (role === "importer") {
+        fields.querySelector('[data-field="region"]').required = false;
+        fields.querySelector('[data-field="postal"]').required = false;
+        const countryLabel = document.createElement("label");
+        countryLabel.textContent = "Destination country";
+        const country = document.createElement("input");
+        country.name = "destination";
+        country.required = true;
+        country.maxLength = 100;
+        country.value = "Canada";
+        countryLabel.append(country);
+        fields.querySelector(".grid").append(countryLabel);
+      }
+      byId("parties").append(fields);
+    }
+
+    form.elements["exporter-name"].value = "Garden Shed Clay LLC";
+    form.elements["exporter-city"].value = "Philadelphia";
+    form.elements["exporter-region"].value = "PA";
+
+    function invalidatePreview() {
+      if (invoice.hidden) return;
+      invoice.hidden = true;
+      print.disabled = true;
+      statusMessage.textContent = "Invoice changed. Generate a new preview before printing.";
+    }
+
+    function updateItemControls() {
+      const rows = [...items.children];
+      rows.forEach((row, index) => {
+        row.querySelector("legend").textContent = "Line item " + (index + 1);
+        row.querySelector("button").disabled = rows.length === 1;
+      });
+    }
+
+    function addItem() {
+      const row = byId("item-template").content.firstElementChild.cloneNode(true);
+      row.querySelector("button").addEventListener("click", () => {
+        row.remove();
+        updateItemControls();
+        invalidatePreview();
+        byId("add-item").focus();
+      });
+      items.append(row);
+      updateItemControls();
+      invalidatePreview();
+      return row;
+    }
+
+    addItem();
+    byId("add-item").addEventListener("click", () => addItem().querySelector("input").focus());
+    const destination = form.elements.destination;
+    const originStatement = form.elements.originStatement;
+
+    function updateOriginOption() {
+      const isCanada = destination.value.trim().toLowerCase() === "canada";
+      byId("canada-origin").hidden = !isCanada;
+      originStatement.disabled = !isCanada;
+      if (!isCanada) originStatement.checked = false;
+    }
+
+    updateOriginOption();
+    destination.addEventListener("input", updateOriginOption);
+    form.addEventListener("input", () => {
+      form.elements.net.setCustomValidity("");
+      invalidatePreview();
+    });
+
+    function renderParty(get, role, country) {
+      const field = (key) => get(role + "-" + key);
+      byId(role + "-output").textContent = [
+        field("name"), field("street"), field("suite"),
+        [field("city"), [field("region"), field("postal")].filter(Boolean).join(" ")].filter(Boolean).join(", "),
+        country, field("phone"), field("email")
+      ].filter(Boolean).join("\n");
+    }
+
+    function weight(value, unit) {
+      const kgPerPound = 0.45359237;
+      const kg = unit === "kg" ? value : value * kgPerPound;
+      const lb = unit === "lb" ? value : value / kgPerPound;
+      return lb.toFixed(2) + " lb / " + kg.toFixed(2) + " kg";
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const get = (name) => String(data.get(name) ?? "").trim();
+      for (const input of form.querySelectorAll("input[required], textarea[required]")) {
+        if (input.value.trim()) continue;
+        input.value = "";
+        input.reportValidity();
+        return;
+      }
+
+      const gross = Number(get("gross"));
+      const net = Number(get("net"));
+      if (net > gross) {
+        form.elements.net.setCustomValidity("Net weight must be at or below gross weight.");
+        form.elements.net.reportValidity();
+        return;
+      }
+
+      const rows = [...items.children].map((row) => {
+        const value = (name) => row.querySelector('[name="' + name + '"]').value.trim();
+        const qty = Number(value("qty"));
+        const unitValue = cents(value("value"));
+        return { qty, description: value("description"), hs: value("hs"), origin: value("origin"), unitValue, total: qty * unitValue };
+      });
+      const [year, month, day] = get("date").split("-");
+      const shipment = byId("shipment-output");
+      shipment.replaceChildren();
+      for (const [label, value] of [
+        ["Invoice number", get("number")],
+        ["Date of export", [month, day, year].join("/")],
+        ["Carrier / service", get("carrier")],
+        ["Category of item", get("category")],
+        ["Reason for export", get("reason")],
+        ["Country of origin", [...new Set(rows.map((row) => row.origin))].join(", ")],
+        ["Number of packages", get("packages")],
+        ["Total gross weight", weight(gross, get("unit"))],
+        ["Total net weight", weight(net, get("unit"))]
+      ]) {
+        const group = document.createElement("div");
+        const term = document.createElement("dt");
+        const detail = document.createElement("dd");
+        term.textContent = label;
+        detail.textContent = value;
+        group.append(term, detail);
+        shipment.append(group);
+      }
+
+      renderParty(get, "exporter", "United States (USA)");
+      renderParty(get, "importer", get("destination"));
+      byId("route-output").textContent = "International shipment — United States to " + get("destination");
+      const goods = byId("goods-output");
+      goods.replaceChildren();
+      for (const row of rows) {
+        const tr = goods.insertRow();
+        const values = [row.qty, row.description, row.hs, row.origin, currency(row.unitValue), currency(row.total)];
+        values.forEach((value, index) => {
+          const cell = tr.insertCell();
+          cell.textContent = value;
+          if (index >= 4) cell.className = "money";
+        });
+      }
+
+      const subtotal = rows.reduce((sum, row) => sum + row.total, 0);
+      const shipping = cents(get("shipping"));
+      byId("subtotal").textContent = currency(subtotal);
+      byId("shipping-output").textContent = currency(shipping);
+      byId("total").textContent = currency(subtotal + shipping);
+      byId("origin-output").hidden = !data.has("originStatement");
+      byId("signer-output").textContent = get("signer") + ", " + get("title");
+      invoice.hidden = false;
+      print.disabled = false;
+      statusMessage.textContent = "Preview ready.";
+      byId("invoice-heading").focus();
+    });
+
+    print.addEventListener("click", () => window.print());
+  </script>
+</body>
+</html>
