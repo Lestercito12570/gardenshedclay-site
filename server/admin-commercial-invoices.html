@@ -20,6 +20,8 @@
     button[type=submit], #print { background: #563b28; color: white; }
     .hint { font-size: .9rem; }
     #invoice { margin-top: 2rem; background: white; padding: 1.25rem; overflow-wrap: anywhere; }
+    .invoice-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+    .invoice-logo { width: min(9rem, 28%); max-height: .8in; object-fit: contain; object-position: right top; }
     #invoice h2 { margin: 0; font-size: 1.65rem; }
     #invoice h3 { margin: 1rem 0 .35rem; }
     #invoice p { margin: .35rem 0; }
@@ -93,15 +95,21 @@
         </div>
         <p class="hint">Complete any separate customs forms required by your carrier and destination.</p>
       </fieldset>
+      <p><label><input name="includeLogo" type="checkbox" checked> Include Garden Shed Clay logo</label></p>
       <button type="submit">Generate preview</button>
       <button id="print" type="button" disabled>Print / Save PDF</button>
       <p id="status" role="status"></p>
     </form>
 
     <article id="invoice" hidden aria-labelledby="invoice-heading">
-      <h2 id="invoice-heading" tabindex="-1">Commercial Invoice</h2>
-      <p id="route-output"></p>
-      <p>Currency: USD ($) · Incoterms: DAP (Delivered at Place)</p>
+      <header class="invoice-header">
+        <div>
+          <h2 id="invoice-heading" tabindex="-1">Commercial Invoice</h2>
+          <p id="route-output"></p>
+          <p>Currency: USD ($) · Incoterms: DAP (Delivered at Place)</p>
+        </div>
+        <img id="invoice-logo" class="invoice-logo" alt="Garden Shed Clay" src="https://gardenshedclay.com/logo.png" referrerpolicy="no-referrer" hidden>
+      </header>
       <dl class="meta" id="shipment-output"></dl>
       <div class="pair parties">
         <div><h3>Exporter / Sender</h3><p id="exporter-output"></p></div>
@@ -195,11 +203,22 @@
         country.value = "Canada";
         countryLabel.append(country);
         fields.querySelector(".grid").append(countryLabel);
+      } else {
+        const countryLabel = document.createElement("label");
+        countryLabel.textContent = "Country";
+        const country = document.createElement("input");
+        country.name = "exporter-country";
+        country.value = "USA";
+        country.readOnly = true;
+        countryLabel.append(country);
+        fields.querySelector(".grid").append(countryLabel);
       }
       byId("parties").append(fields);
     }
 
     form.elements["exporter-name"].value = "Garden Shed Clay LLC";
+    form.elements["exporter-street"].value = "226 W. Highland Ave.";
+    form.elements["exporter-postal"].value = "19118";
     form.elements["exporter-city"].value = "Philadelphia";
     form.elements["exporter-region"].value = "PA";
 
@@ -315,7 +334,7 @@
         shipment.append(group);
       }
 
-      renderParty(get, "exporter", "United States (USA)");
+      renderParty(get, "exporter", get("exporter-country"));
       renderParty(get, "importer", get("destination"));
       byId("route-output").textContent = "International shipment — United States to " + get("destination");
       const goods = byId("goods-output");
@@ -335,6 +354,7 @@
       byId("subtotal").textContent = currency(subtotal);
       byId("shipping-output").textContent = currency(shipping);
       byId("total").textContent = currency(subtotal + shipping);
+      byId("invoice-logo").hidden = !data.has("includeLogo");
       byId("origin-output").hidden = !data.has("originStatement");
       byId("signer-output").textContent = get("signer") + ", " + get("title");
       invoice.hidden = false;
