@@ -1475,7 +1475,7 @@
       "leadTime": "",
       "shipping": {
         "type": "flat-rate",
-        "price": 0
+        "price": 7
       },
       "images": [
         "product-images/celadon-serving-bowl-01.jpg",
