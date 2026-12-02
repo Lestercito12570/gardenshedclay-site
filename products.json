@@ -398,7 +398,7 @@
       "leadTime": "",
       "shipping": {
         "type": "flat-rate",
-        "price": 0
+        "price": 12
       },
       "images": [
         "product-images/garden-watering-dish-for-bees-and-birds-01.jpg",
@@ -412,7 +412,8 @@
       "published": true,
       "etsyListed": true,
       "stripeProductId": "prod_V3lSMJWn2JgJ2d",
-      "stripePriceId": "price_1U5DwPDTEEQD8p6Z5bhEP8HH"
+      "stripePriceId": "price_1U5DwPDTEEQD8p6Z5bhEP8HH",
+      "fulfillmentStatus": "available"
     },
     {
       "id": "multicolored-wavy-mug",
