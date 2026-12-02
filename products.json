@@ -596,7 +596,7 @@
       "leadTime": "",
       "shipping": {
         "type": "flat-rate",
-        "price": 0
+        "price": 7
       },
       "images": [
         "product-images/ceramic-celadon-dish-for-jewelry-tiny-treasures-01.jpg",
@@ -609,7 +609,8 @@
       "published": true,
       "etsyListed": true,
       "stripeProductId": "prod_V3lVa18oAHikNi",
-      "stripePriceId": "price_1U5DvVDTEEQD8p6ZiUAQDR2b"
+      "stripePriceId": "price_1U5DvVDTEEQD8p6ZiUAQDR2b",
+      "fulfillmentStatus": "available"
     },
     {
       "id": "multicolored-spoon-rest1",
