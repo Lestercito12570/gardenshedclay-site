@@ -1853,6 +1853,53 @@
       "etsyListed": true,
       "stripeProductId": "prod_VjoOC9rucgPDPb",
       "stripePriceId": "price_1UiKloDTEEQD8p6Z9DXglaW7"
+    },
+    {
+      "id": "handcrafted-blue-pie-plate-rustic-pottery-with-purple-rim",
+      "name": "Handcrafted Blue Pie Plate - Rustic Pottery with Purple rim",
+      "slug": "handcrafted-blue-pie-plate-rustic-pottery-with-purple-rim",
+      "description": "Add a touch of charm to your kitchen with our Rustic Pottery Pie Plate in Blue with a Purple rim. This handcrafted piece showcases a deep blue beautiful glaze making it perfect for baking and serving. Measuring 8 inches, its sturdy design ensures even heat distribution for perfectly baked pies. Ideal for both everyday use and special occasions, this artisan pottery adds an organic feel to your table. Elevate your culinary creations with this one-of-a-kind pie plate! 8\" diameter, 2\" height.",
+      "price": 47,
+      "currency": "USD",
+      "inventory": 1,
+      "fulfillmentStatus": "available",
+      "collection": "Kitchen",
+      "sortOrder": 10,
+      "colors": [],
+      "dishwasherSafe": true,
+      "microwaveSafe": true,
+      "tags": [
+        "rustic_home_decor",
+        "kitchen_gifts",
+        "gift_for_bakers",
+        "rustic_pottery",
+        "ceramic_kitchenware",
+        "ceramic_pie_dish",
+        "handmade_kitchenware",
+        "rustic_kitchenware",
+        "ceramic_bakeware",
+        "rustic_tableware",
+        "handmade_pie_plate",
+        "art_daily_use",
+        "pottery_pie_plate"
+      ],
+      "readyToShip": true,
+      "leadTime": "",
+      "shipping": {
+        "type": "flat-rate",
+        "price": 13
+      },
+      "images": [
+        "product-images/handcrafted-blue-pie-plate-rustic-pottery-with-purple-rim-01.jpg",
+        "product-images/handcrafted-blue-pie-plate-rustic-pottery-with-purple-rim-02.jpg",
+        "product-images/handcrafted-blue-pie-plate-rustic-pottery-with-purple-rim-03.jpg",
+        "product-images/handcrafted-blue-pie-plate-rustic-pottery-with-purple-rim-04.jpg"
+      ],
+      "featured": false,
+      "published": true,
+      "etsyListed": true,
+      "stripeProductId": "prod_VjoV4ao6aQLl8r",
+      "stripePriceId": "price_1UiKsjDTEEQD8p6ZV2LJAWWc"
     }
   ]
 }
