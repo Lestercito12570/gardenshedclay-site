@@ -1633,6 +1633,49 @@
       "etsyListed": true,
       "stripeProductId": "prod_VjoDgRPiomYhIz",
       "stripePriceId": "price_1UiKbIDTEEQD8p6ZuO9PlLWY"
+    },
+    {
+      "id": "spoon-rest-in-red",
+      "name": "Spoon Rest in Red",
+      "slug": "spoon-rest-in-red",
+      "description": "This is a stoneware spoon rest in a fire truck red glaze. Some cheerfulness and fun in the kitchen!\n\nthis spoon rest is handmade and dishwasher safe.",
+      "price": 15,
+      "currency": "USD",
+      "inventory": 1,
+      "fulfillmentStatus": "available",
+      "collection": "Kitchen",
+      "sortOrder": 10,
+      "colors": [],
+      "dishwasherSafe": true,
+      "microwaveSafe": true,
+      "tags": [
+        "spoon_rest",
+        "stoneware",
+        "ceramic",
+        "pottery",
+        "studio_pottery",
+        "handmade_pottery",
+        "kitchenware",
+        "red",
+        "fire_truck"
+      ],
+      "readyToShip": true,
+      "leadTime": "",
+      "shipping": {
+        "type": "flat-rate",
+        "price": 7
+      },
+      "images": [
+        "product-images/spoon-rest-in-red-01.jpg",
+        "product-images/spoon-rest-in-red-02.jpg",
+        "product-images/spoon-rest-in-red-03.jpg",
+        "product-images/spoon-rest-in-red-04.jpg"
+      ],
+      "featured": false,
+      "published": true,
+      "etsyListed": true,
+      "stripeProductId": "prod_VjoFAU4wSSBRmN",
+      "stripePriceId": "price_1UiKcYDTEEQD8p6Z7kXypkIu"
     }
   ]
 }
