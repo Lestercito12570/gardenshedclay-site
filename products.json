@@ -1519,7 +1519,7 @@
       "leadTime": "",
       "shipping": {
         "type": "flat-rate",
-        "price": 0
+        "price": 7
       },
       "images": [
         "product-images/beachy-serving-platter-01.jpg",
