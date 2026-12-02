@@ -1721,6 +1721,50 @@
       "etsyListed": true,
       "stripeProductId": "prod_VjoG683ALwx5XJ",
       "stripePriceId": "price_1UiKdWDTEEQD8p6ZPp06QGUl"
+    },
+    {
+      "id": "large-purple-spoon-rest-with-a-cardinal",
+      "name": "Large Purple Spoon Rest with a cardinal",
+      "slug": "large-purple-spoon-rest-with-a-cardinal",
+      "description": "This is a wheel-thrown stoneware spoon rest in purple with a decorated red-glazed Cardinal. Dishwasher safe.",
+      "price": 18,
+      "currency": "USD",
+      "inventory": 1,
+      "fulfillmentStatus": "available",
+      "collection": "Kitchen",
+      "sortOrder": 10,
+      "colors": [],
+      "dishwasherSafe": true,
+      "microwaveSafe": true,
+      "tags": [
+        "spoon_rest",
+        "stoneware",
+        "ceramic",
+        "pottery",
+        "studio_pottery",
+        "handmade_pottery",
+        "purple",
+        "cardinal",
+        "bird",
+        "violet"
+      ],
+      "readyToShip": true,
+      "leadTime": "",
+      "shipping": {
+        "type": "flat-rate",
+        "price": 7
+      },
+      "images": [
+        "product-images/large-purple-spoon-rest-with-a-cardinal-01.jpg",
+        "product-images/large-purple-spoon-rest-with-a-cardinal-02.jpg",
+        "product-images/large-purple-spoon-rest-with-a-cardinal-03.jpg",
+        "product-images/large-purple-spoon-rest-with-a-cardinal-04.jpg"
+      ],
+      "featured": false,
+      "published": true,
+      "etsyListed": true,
+      "stripeProductId": "prod_VjoGL87ltw0oRG",
+      "stripePriceId": "price_1UiKeDDTEEQD8p6ZOgyB5gmh"
     }
   ]
 }
