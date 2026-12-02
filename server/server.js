@@ -1232,6 +1232,10 @@ app.get(
     return res.sendFile(adminFile);
   }
 );
+app.get("/admin/commercial-invoices", requireAdmin, (req, res) => {
+  res.set("Cache-Control", "no-store");
+  return res.sendFile(path.join(process.cwd(), "admin-commercial-invoices.html"));
+});
 app.get("/admin-shipping-labels.js",requireAdmin,(req,res)=>res.type("js").sendFile(path.join(process.cwd(),"admin-shipping-labels.js")));
 registerAvery5815Pdf(app,requireAdmin);
 app.get("/admin-5815-queue.js",requireAdmin,(req,res)=>res.type("js").sendFile(path.join(process.cwd(),"admin-5815-queue.js")));
