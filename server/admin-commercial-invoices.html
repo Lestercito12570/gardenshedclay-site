@@ -73,7 +73,7 @@
           <label>Total gross weight<input name="gross" type="number" min="0.01" max="9999" step="0.01" required></label>
           <label>Total net weight<input name="net" type="number" min="0.01" max="9999" step="0.01" required></label>
           <label>Weight unit<select name="unit"><option value="lb">Pounds (lb)</option><option value="kg">Kilograms (kg)</option></select></label>
-          <label>Shipping &amp; insurance (USD)<input name="shipping" type="number" min="0" max="999999.99" step="0.01" value="0.00" required></label>
+          <label>Shipping &amp; insurance (USD, optional)<input name="shipping" type="number" min="0" max="999999.99" step="0.01" placeholder="Leave blank if pending"></label>
         </div>
         <p class="hint">Currency USD · DAP (Delivered at Place)</p>
       </fieldset>
@@ -123,7 +123,7 @@
           <tfoot>
             <tr><th scope="row" colspan="5">Subtotal (declared customs value)</th><td class="money" id="subtotal"></td></tr>
             <tr><th scope="row" colspan="5">Shipping &amp; insurance</th><td class="money" id="shipping-output"></td></tr>
-            <tr><th scope="row" colspan="5">Total invoice value (USD)</th><td class="money" id="total"></td></tr>
+            <tr><th scope="row" colspan="5" id="total-label">Total invoice value (USD)</th><td class="money" id="total"></td></tr>
           </tfoot>
         </table>
       </div>
@@ -355,9 +355,14 @@
       }
 
       const subtotal = rows.reduce((sum, row) => sum + row.total, 0);
-      const shipping = cents(get("shipping"));
+      const shippingValue = get("shipping");
+      const shippingPending = shippingValue === "";
+      const shipping = cents(shippingValue);
       byId("subtotal").textContent = currency(subtotal);
-      byId("shipping-output").textContent = currency(shipping);
+      byId("shipping-output").textContent = shippingPending ? "Pending" : currency(shipping);
+      byId("total-label").textContent = shippingPending
+        ? "Total invoice value (USD, excluding pending shipping & insurance)"
+        : "Total invoice value (USD)";
       byId("total").textContent = currency(subtotal + shipping);
       byId("invoice-logo").hidden = !data.has("includeLogo");
       byId("origin-output").hidden = !data.has("originStatement");
