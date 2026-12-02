@@ -861,7 +861,7 @@
     <p id="add-customer-status" role="status"></p>
   </form>
 </details>
-<details style="margin:12px 0"><summary>Import Etsy Customers</summary><p>Upload Etsy Sold Orders CSV, preview new names, then approve additions.</p><input id="customer-etsy-file" type="file" accept=".csv"><button type="button" id="customer-etsy-preview" class="button">Preview</button><p id="customer-etsy-status"></p><div id="customer-etsy-list"></div><button type="button" id="customer-etsy-save" class="button button-primary" hidden>Approve New Customers</button></details><details id="mailing-labels" style="margin:12px 0"><summary>Avery 5160 / 8160 Mailing Labels</summary><p>30 labels per US Letter sheet. Print at Actual Size / 100%. Test on plain paper first.</p><label>Start at label <input id="customer-label-start" type="number" min="1" max="30" value="1"></label><button type="button" id="customer-label-download" class="button">Download PDF</button><p id="customer-label-status"></p><p>For individual or selected labels, choose customers below. The Download PDF button above still prints the full eligible mailing list.</p><button type="button" id="customer-label-selected" class="button">Print Selected 8160 Labels</button> <button type="button" id="customer-label-clear" class="button">Clear Selection</button> <span id="customer-label-count">0 selected</span></details>
+<details style="margin:12px 0"><summary>Import Etsy Customers</summary><p>Upload Etsy Sold Orders CSV, preview new names, then approve additions.</p><input id="customer-etsy-file" type="file" accept=".csv"><button type="button" id="customer-etsy-preview" class="button">Preview</button><p id="customer-etsy-status"></p><div id="customer-etsy-list"></div><button type="button" id="customer-etsy-save" class="button button-primary" hidden>Approve New Customers</button></details>
 <p
   id="manage-customers-status"
   class="admin-status"
@@ -917,13 +917,11 @@
           <p>Prepare customs invoices for export shipments.</p>
           <a class="invoice-shortcut" href="/admin/commercial-invoices">Commercial Invoices</a>
         </div>
-        <div>
-          <h3>Avery 5815 Shipping Labels</h3>
-<details id="ship-label-queue" style="margin:14px 0"><summary><strong>NEW — Avery 5815 Multi-Recipient Queue (Preview)</strong></summary><p>Combine orders, customers and manual recipients on one label sheet.</p><button type="button" class="button" id="ship-queue-add-manual">Add Manual Recipient</button> <button type="button" class="button" id="ship-queue-clear">Clear Queue</button><p id="ship-queue-count"></p><div id="ship-queue-items"></div><label>First available label position (1–8) <input id="ship-queue-start" type="number" min="1" max="8" value="1" style="width:70px"></label> <button type="button" class="button" id="ship-queue-export">Download 5815 PDF</button><p id="ship-queue-status" role="status"></p></details>
-<details id="shipping-labels" style="margin:14px 0"><summary><strong>Avery 5815 Branded Shipping Address Labels</strong></summary>
-<p>Choose an existing customer or enter an address. Select your Garden Shed Clay logo image (including its printed return address). Generate a printable 8-up sheet. These are address labels, not prepaid postage labels.</p>
-<label for="ship-label-customer">Existing customer (optional)</label>
-<select id="ship-label-customer"><option value="">Enter an address manually</option></select>
+        <section id="shipping-labels">
+          <h3>Address Labels</h3>
+          <label for="ship-label-customer">Recipient address</label>
+          <select id="ship-label-customer"><option value="">Enter an address manually</option></select>
+          <button type="button" class="button" id="ship-label-load">Load Address List</button>
 <div style="display:grid;gap:8px;max-width:430px;margin:12px 0">
 <input id="ship-label-name" placeholder="Recipient full name" aria-label="Recipient full name">
 <input id="ship-label-line1" placeholder="Street address" aria-label="Street address">
@@ -933,18 +931,37 @@
 <input id="ship-label-zip" placeholder="Postal code" aria-label="Postal code">
 <input id="ship-label-country" placeholder="Country" aria-label="Country" value="US">
 <label><input id="ship-label-save-customer" type="checkbox"> Save this manually entered address as a new customer (no promotional-mail consent)</label>
-<label for="ship-label-logo">Garden Shed Clay logo image</label>
-<input type="file" id="ship-label-logo" accept="image/png,image/jpeg,image/webp">
-<label for="ship-label-start">First available label position (1–8)</label>
-<input id="ship-label-start" type="number" min="1" max="8" value="1">
-<label for="ship-label-copies">Number of identical labels</label>
-<input id="ship-label-copies" type="number" min="1" max="100" value="1">
-</div>
-<button type="button" id="ship-label-generate" class="button button-primary">Open Printable Labels</button>
-<p id="ship-label-feedback" role="status"></p>
-</details>
-        </div>
-        <a class="admin-tool-link" href="#mailing-labels">Avery 5160 / 8160 Mailing Labels</a>
+            <label for="ship-label-type">Label type</label>
+            <select id="ship-label-type">
+              <option value="shipping">Shipping label (Avery 5815)</option>
+              <option value="mailing">Mailing label (Avery 5160 / 8160)</option>
+            </select>
+            <p class="admin-note" id="ship-label-brand">Shipping labels include your Garden Shed Clay logo and return address.</p>
+            <label for="ship-label-start" id="ship-label-start-label">Starting position (1–8)</label>
+            <input id="ship-label-start" type="number" min="1" max="8" value="1">
+            <label for="ship-label-copies">Number of identical labels</label>
+            <input id="ship-label-copies" type="number" min="1" max="100" value="1">
+          </div>
+          <div class="admin-actions">
+            <button type="button" id="ship-label-generate" class="button button-primary">Download Shipping Labels</button>
+            <button type="button" id="ship-label-add-to-queue" class="button">Add to Shipping Label Batch</button>
+          </div>
+          <p id="ship-label-feedback" role="status"></p>
+        </section>
+<details id="ship-label-queue" style="margin:14px 0"><summary><strong>Batch Shipping Labels (Avery 5815)</strong></summary><p>Combine orders, customers and manual recipients on one label sheet.</p><button type="button" class="button" id="ship-queue-add-manual">Add Manual Recipient</button> <button type="button" class="button" id="ship-queue-clear">Clear Queue</button><p id="ship-queue-count"></p><div id="ship-queue-items"></div><label>First available label position (1–8) <input id="ship-queue-start" type="number" min="1" max="8" value="1" style="width:70px"></label> <button type="button" class="button" id="ship-queue-export">Download 5815 PDF</button><p id="ship-queue-status" role="status"></p></details>
+        <details id="mailing-labels">
+          <summary>Batch Mailing Labels (Avery 5160 / 8160)</summary>
+          <p>Load the address list, then select recipients or download the full eligible mailing list.</p>
+          <label for="customer-label-recipients">Recipients</label>
+          <select id="customer-label-recipients" multiple size="6"></select>
+          <label for="customer-label-start">Starting position (1–30)</label>
+          <input id="customer-label-start" type="number" min="1" max="30" value="1">
+          <div class="admin-actions">
+            <button type="button" id="customer-label-selected" class="button">Download Selected</button>
+            <button type="button" id="customer-label-download" class="button">Download Full Mailing List</button>
+          </div>
+          <p id="customer-label-status" role="status"></p>
+        </details>
       </div>
     </section>
   </main>
@@ -2271,16 +2288,6 @@ exportMailingButton.addEventListener("click", () => {
 });
 
 let loadedCustomers = [];
-const selectedLabelCustomers=new Set();
-const labelCount=document.getElementById("customer-label-count");
-const updateLabelCount=()=>{labelCount.textContent=selectedLabelCustomers.size+" selected";};
-document.getElementById("customer-label-selected").addEventListener("click",()=>window.gscPrint8160([...selectedLabelCustomers]));
-document.getElementById("customer-label-clear").addEventListener("click",()=>{
- selectedLabelCustomers.clear();
- customerList.querySelectorAll(".customer-label-check").forEach(c=>c.checked=false);
- updateLabelCount();
-});
-    
 loadCustomersButton.addEventListener(
   "click",
   async () => {
@@ -2313,7 +2320,6 @@ loadCustomersButton.addEventListener(
           : [];
 
 loadedCustomers = customers;
-      selectedLabelCustomers.clear();updateLabelCount();
       exportMailingButton.disabled = customers.length === 0;
       
       manageCustomersStatus.textContent =
@@ -2338,22 +2344,12 @@ customers.forEach((customer) => {
   const overview = document.createElement("p");
   overview.textContent = (location || "No location") + " · " + (sources || "No source");
   card.appendChild(overview);
-  const labelActions=document.createElement("div");
-  labelActions.style.display="flex";labelActions.style.flexWrap="wrap";labelActions.style.gap="10px";labelActions.style.alignItems="center";
-  const labelCheck=document.createElement("input");labelCheck.type="checkbox";labelCheck.className="customer-label-check";
-  labelCheck.checked=selectedLabelCustomers.has(customer.customerId);
-  labelCheck.disabled=customer.status==="inactive"||!customer.customerId;
-  const checkLabel=document.createElement("label");checkLabel.append(labelCheck,document.createTextNode(" Select for 8160 batch"));
-  labelCheck.addEventListener("change",()=>{if(labelCheck.checked)selectedLabelCustomers.add(customer.customerId);else selectedLabelCustomers.delete(customer.customerId);updateLabelCount();});
-  labelActions.appendChild(checkLabel);
-  const complete=!!(customer.name&&address.address1&&address.city&&address.state&&address.postalCode);
-  for(const [label,action] of [["Print One 8160",()=>window.gscPrint8160([customer.customerId])],["Print One 5815",()=>window.gscPrepare5815(customer)]]){
-   const b=document.createElement("button");b.type="button";b.className="button";b.textContent=label;
-   b.disabled=!complete||customer.status==="inactive"||!customer.customerId;
-   b.addEventListener("click",action);labelActions.appendChild(b);
-  }
-  const queueButton=document.createElement("button");queueButton.type="button";queueButton.className="button";queueButton.textContent="Add to 5815 Queue";queueButton.onclick=()=>window.gscAdd5815ToQueue(customer,"Customer list");labelActions.appendChild(queueButton);
-  card.appendChild(labelActions);
+  const useAddress = document.createElement("button");
+  useAddress.type = "button";
+  useAddress.className = "button";
+  useAddress.textContent = "Use Address in Shipping Tools";
+  useAddress.addEventListener("click", () => window.gscUseLabelAddress(customer.name, address, customer.customerId));
+  card.appendChild(useAddress);
 
   const statusText = document.createElement("p");
   statusText.textContent = "Status: " + (customer.status === "inactive" ? "Inactive — excluded from mailing CSV" : "Active");
@@ -2521,27 +2517,7 @@ customers.forEach((customer) => {
         city:String(a.city||"").trim(),state:String(a.state||"").trim(),
         postalCode:String(a.postal_code||a.postalCode||"").trim(),country:String(a.country||"US").trim()
       };
-      return {name,address,complete:!!(name&&address.address1&&address.city&&address.state&&address.postalCode)};
-    }
-    function printOrder8160(order){
-      const recipient=orderLabelRecipient(order);
-      if(!recipient.complete){manageOrdersStatus.textContent="Shipping address is incomplete. Verify the order before printing.";return;}
-      const raw=window.prompt("Avery 8160: start at label position 1–30","1");
-      if(raw===null)return;
-      const start=Number(raw);
-      if(!Number.isInteger(start)||start<1||start>30){manageOrdersStatus.textContent="Starting position must be 1–30.";return;}
-      const popup=window.open("","_blank");
-      if(!popup){manageOrdersStatus.textContent="Allow pop-ups to print the mailing label.";return;}
-      const a=recipient.address;
-      const lines=[recipient.name,a.address1,a.address2,a.city+", "+a.state+" "+a.postalCode,
-        ["US","USA","UNITED STATES"].includes(a.country.toUpperCase())?"":a.country].filter(Boolean);
-      const doc=popup.document;doc.open();doc.write('<!doctype html><html><head><meta charset="utf-8"><title>Avery 8160 - One Order Label</title></head><body></body></html>');doc.close();
-      const style=doc.createElement("style");
-      style.textContent='@page{size:letter;margin:0}*{box-sizing:border-box}body{margin:0;color:#000;background:white}.sheet{width:8.5in;height:11in;padding:.5in .1875in;display:grid;grid-template-columns:repeat(3,2.625in);column-gap:.125in;grid-template-rows:repeat(10,1in)}.label{padding:.12in .10in;overflow:hidden;font:9pt/1.25 Arial,sans-serif;overflow-wrap:anywhere;white-space:pre-line}@media screen{body{background:#ddd}.sheet{background:white;margin:15px auto;box-shadow:0 1px 8px #aaa}}';
-      doc.head.appendChild(style);
-      const sheet=doc.createElement("section");sheet.className="sheet";doc.body.appendChild(sheet);
-      for(let i=1;i<=30;i++){const slot=doc.createElement("div");slot.className="label";if(i===start)slot.textContent=lines.join("\n");sheet.appendChild(slot);}
-      manageOrdersStatus.textContent="One 8160 order label opened. Print US Letter at 100% / Actual Size, no scaling.";
+      return { name, address };
     }
     // Packing documents are generated locally from the authenticated order list.
     // Do not include payment identifiers, prices, or customer email on printouts.
@@ -2776,16 +2752,12 @@ const orderDate =
           packingActions.appendChild(button);
         }
         const recipient=orderLabelRecipient(order);
-        for(const [label,action] of [
-          ["Print 8160 Label",()=>printOrder8160(order)],
-          ["Print 5815 Label",()=>window.gscPrepareOrder5815(recipient)]
-        ]){
-          const button=document.createElement("button");button.type="button";button.className="button";
-          button.textContent=label;button.disabled=!recipient.complete;
-          button.title=recipient.complete?"Use the shipping address stored on this order":"Shipping address incomplete; verify order before printing";
-          button.addEventListener("click",action);packingActions.appendChild(button);
-        }
-        const queueButton=document.createElement("button");queueButton.type="button";queueButton.className="button";queueButton.textContent="Add to 5815 Queue";queueButton.onclick=()=>window.gscAdd5815ToQueue({name:recipient.name,address:recipient.address},"Order");packingActions.appendChild(queueButton);
+        const useAddress = document.createElement("button");
+        useAddress.type = "button";
+        useAddress.className = "button";
+        useAddress.textContent = "Use Address in Shipping Tools";
+        useAddress.addEventListener("click", () => window.gscUseLabelAddress(recipient.name, recipient.address));
+        packingActions.appendChild(useAddress);
         card.appendChild(packingActions);
 
 if (order.status !== "shipped") {
