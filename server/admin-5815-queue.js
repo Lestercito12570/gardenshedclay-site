@@ -12,7 +12,11 @@ function addressFrom(source){
 }
 function complete(r){return !!(r.name&&r.line1&&r.city&&r.state&&r.zip);}
 function escape(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function show(){panel.open=true;panel.scrollIntoView({block:"nearest",behavior:"smooth"});}
+function show() {
+  if (panel.open && !panel.closest("[hidden]")) return;
+  panel.open = true;
+  panel.dispatchEvent(new CustomEvent("admin:reveal-tool", { bubbles: true }));
+}
 function render(){
  const body=$("ship-queue-items");body.replaceChildren();
  queue.forEach((item,i)=>{

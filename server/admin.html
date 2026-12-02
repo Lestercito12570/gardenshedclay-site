@@ -13,22 +13,139 @@
   <link rel="stylesheet" href="/styles.css">
 
   <style>
+    body {
+      margin: 0;
+      background: #f7f4ed;
+      color: #302820;
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+
+    .admin-brand {
+      background: #302820;
+      color: #fffaf0;
+    }
+
+    .admin-brand-inner,
+    .admin-nav,
     .admin-page {
       max-width: 1100px;
       margin: 0 auto;
-      padding: 56px 24px 100px;
+      padding-inline: 24px;
     }
 
-    .admin-header {
-      margin-bottom: 40px;
+    .admin-brand-inner {
+      padding-block: 15px;
     }
 
-    .admin-header h1 {
-      margin: 0 0 12px;
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: clamp(44px, 6vw, 68px);
-      font-weight: 500;
-      line-height: 1;
+    .admin-brand h1 {
+      margin: 0;
+      font: 1.5rem Georgia, serif;
+    }
+
+    .admin-navigation {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #fffcf7;
+      border-bottom: 1px solid #ddd2c3;
+    }
+
+    .admin-nav,
+    .order-filters,
+    .admin-shortcuts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem 1rem;
+    }
+
+    .admin-nav a {
+      padding: .65rem .25rem;
+      color: #624e40;
+      text-decoration: none;
+      border-bottom: 3px solid transparent;
+    }
+
+    .admin-nav a[aria-current="location"] {
+      border-color: #9c442a;
+      color: #7d3824;
+      font-weight: 700;
+    }
+
+    .admin-page {
+      padding-block: 30px 80px;
+    }
+
+    .admin-page [hidden] {
+      display: none !important;
+    }
+
+    .workspace-panel {
+      display: grid;
+      gap: 1rem;
+      scroll-margin-top: 8rem;
+    }
+
+    .workspace-panel [id] {
+      scroll-margin-top: 8rem;
+    }
+
+    .workspace-intro {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .workspace-intro h2 {
+      margin: 0;
+      font: clamp(2rem, 5vw, 2.75rem) Georgia, serif;
+    }
+
+    .workspace-intro p {
+      margin: .35rem 0 0;
+    }
+
+    .workspace-panel .product-card-form {
+      border-radius: 10px;
+      background: #fffdf8;
+    }
+
+    .admin-shortcuts a,
+    .admin-tool-link {
+      color: #743924;
+    }
+
+    .admin-tool-link {
+      justify-self: start;
+    }
+
+    .invoice-shortcut {
+      padding: .55rem .85rem;
+      border-radius: 6px;
+      background: #8d3f29;
+      color: white;
+      text-decoration: none;
+      font-weight: 650;
+    }
+
+    .order-filters {
+      margin-bottom: .75rem;
+    }
+
+    .order-filters button {
+      padding: .4rem .75rem;
+      border: 1px solid #ad8269;
+      border-radius: 6px;
+      background: #fffdf8;
+      color: #473529;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .order-filters button[aria-pressed="true"] {
+      background: #efe1d3;
+      font-weight: 700;
     }
 
     .admin-note {
@@ -173,70 +290,64 @@
 
 <body>
 
+  <header class="admin-brand">
+    <div class="admin-brand-inner"><h1>Garden Shed Clay Admin</h1></div>
+  </header>
+  <div class="admin-navigation">
+    <nav class="admin-nav" id="admin-navigation" aria-label="Admin sections">
+      <a href="#orders">Orders</a>
+      <a href="#products">Products</a>
+      <a href="#customers">Customers</a>
+      <a href="#inquiries">Inquiries</a>
+      <a href="#shipping-tools">Shipping Tools</a>
+    </nav>
+  </div>
   <main class="admin-page">
-    <div class="admin-header">
-      <p class="eyebrow">Garden Shed Clay</p>
-      <h1>Product Admin</h1>
-      <p><a class="button" href="/admin/commercial-invoices">Commercial Invoices</a></p>
-
-  <p class="admin-note">
-    Create or edit pottery listings here. You can preview the product
-    record first, then create the corresponding Product and Price in
-    Stripe Sandbox.
-  </p>
-</div>
-
+    <section class="workspace-panel" id="orders" data-workspace-panel aria-labelledby="orders-heading">
+      <div class="workspace-intro">
+        <div>
+          <h2 id="orders-heading" tabindex="-1">Orders</h2>
+          <p class="admin-note">See what needs to ship and find completed orders.</p>
+        </div>
+        <a class="invoice-shortcut" href="/admin/commercial-invoices">Commercial Invoices</a>
+      </div>
 <section class="product-card-form">
-  <div>
-    <p class="eyebrow">Etsy Migration</p>
-    <h2>Import Etsy CSV</h2>
-
-<p class="admin-note">
-  Upload an Etsy listings export to preview and review
-  listings before creating Stripe records or publishing
-  them to Garden Shed Clay.
-</p>
-
-  </div>
-
-  <div class="form-group">
-    <label
-      class="form-label"
-      for="etsy-csv-input"
-    >
-      Etsy CSV file
-    </label>
-
-<input
-  class="form-input"
-  id="etsy-csv-input"
-  type="file"
-  accept=".csv,text/csv"
->
-
-  </div>
-
   <div class="admin-actions">
     <button
       class="button button-primary"
-      id="import-etsy-button"
+      id="load-orders-button"
       type="button"
     >
-      Import Etsy CSV
+      Load Orders
     </button>
   </div>
 
   <p
-    id="etsy-import-status"
+    id="manage-orders-status"
     class="admin-status"
     aria-live="polite"
   ></p>
-<div
-  id="etsy-review-list"
-  class="etsy-review-list"
-></div>  
-</section>    
-<section class="product-card-form">
+
+  <div
+    id="order-list"
+    class="etsy-review-list"
+  ></div>
+</section>
+    </section>
+    <section class="workspace-panel" id="products" data-workspace-panel aria-labelledby="products-heading">
+      <div class="workspace-intro">
+        <div>
+          <h2 id="products-heading" tabindex="-1">Products</h2>
+          <p class="admin-note">Manage your shop listings in one place.</p>
+        </div>
+
+      </div>
+      <div class="admin-shortcuts">
+        <a href="#manage-listings">Manage Listings</a>
+        <a href="#product-form">Create Listing</a>
+        <a href="#import-etsy-listings">Import Etsy Listings</a>
+      </div>
+<section id="manage-listings" class="product-card-form">
   <div>
     <p class="eyebrow">Catalog</p>
     <h2>Manage Products</h2>
@@ -266,124 +377,10 @@
   <div
     id="manage-products-list"
   ></div>
-</section>    
-
-<section class="product-card-form">
-  <div>
-    <p class="eyebrow">Customers</p>
-    <h2>Manage Customers</h2>
-
-    <p class="admin-note">
-      View customer records and sales history for
-      Garden Shed Clay.
-    </p>
-  </div>
-
-  <div class="form-field">
-  <label for="customer-search">
-    Search Customers
-  </label>
-
-  <input
-    id="customer-search"
-    type="search"
-    placeholder="Search by name, city, state, or source"
-  >
-</div>
-  
-<div class="admin-actions">
-  <button
-    class="button button-primary"
-    id="load-customers-button"
-    type="button"
-  >
-    Load Customers
-  </button>
-</div>
-
-
-<details id="add-customer-panel" style="margin:12px 0">
-  <summary style="cursor:pointer;font-weight:bold">Add Customer Manually</summary>
-  <form id="add-customer-form" class="product-card-form" style="margin-top:12px">
-    <div class="form-grid" id="add-customer-fields"></div>
-    <label class="checkbox-item"><input type="checkbox" id="add-customer-mailing"> Customer has agreed to promotional mail</label>
-    <div class="admin-actions"><button class="button button-primary" type="submit">Save New Customer</button></div>
-    <p id="add-customer-status" role="status"></p>
-  </form>
-</details>
-<details style="margin:12px 0"><summary>Import Etsy Customers</summary><p>Upload Etsy Sold Orders CSV, preview new names, then approve additions.</p><input id="customer-etsy-file" type="file" accept=".csv"><button type="button" id="customer-etsy-preview" class="button">Preview</button><p id="customer-etsy-status"></p><div id="customer-etsy-list"></div><button type="button" id="customer-etsy-save" class="button button-primary" hidden>Approve New Customers</button></details><details style="margin:12px 0"><summary>Avery 5160 / 8160 Mailing Labels</summary><p>30 labels per US Letter sheet. Print at Actual Size / 100%. Test on plain paper first.</p><label>Start at label <input id="customer-label-start" type="number" min="1" max="30" value="1"></label><button type="button" id="customer-label-download" class="button">Download PDF</button><p id="customer-label-status"></p><p>For individual or selected labels, choose customers below. The Download PDF button above still prints the full eligible mailing list.</p><button type="button" id="customer-label-selected" class="button">Print Selected 8160 Labels</button> <button type="button" id="customer-label-clear" class="button">Clear Selection</button> <span id="customer-label-count">0 selected</span></details>
-<p
-  id="manage-customers-status"
-  class="admin-status"
-  aria-live="polite"
-></p>
-  
-  <div
-    id="customer-list"
-    class="etsy-review-list"
-  ></div>
 </section>
-
-<section class="product-card-form">
-  <div>
-    <p class="eyebrow">Orders</p>
-    <h2>Manage Orders</h2>
-<details id="ship-label-queue" style="margin:14px 0"><summary><strong>NEW — Avery 5815 Multi-Recipient Queue (Preview)</strong></summary><p>Combine orders, customers and manual recipients. No existing printing feature is changed. PDF download requires the approved artwork and fonts to be installed; until then it will show a clear error. Do not merge before physical alignment validation.</p><button type="button" class="button" id="ship-queue-add-manual">Add Manual Recipient</button> <button type="button" class="button" id="ship-queue-clear">Clear Queue</button><p id="ship-queue-count"></p><div id="ship-queue-items"></div><label>First available label position (1–8) <input id="ship-queue-start" type="number" min="1" max="8" value="1" style="width:70px"></label> <button type="button" class="button" id="ship-queue-export">Download 5815 PDF</button><p id="ship-queue-status" role="status"></p></details>
-<details style="margin:14px 0"><summary><strong>Avery 5815 Branded Shipping Address Labels</strong></summary>
-<p>Choose an existing customer or enter an address. Select your Garden Shed Clay logo image (including its printed return address). Generate a printable 8-up sheet. These are address labels, not prepaid postage labels.</p>
-<label for="ship-label-customer">Existing customer (optional)</label>
-<select id="ship-label-customer"><option value="">Enter an address manually</option></select>
-<div style="display:grid;gap:8px;max-width:430px;margin:12px 0">
-<input id="ship-label-name" placeholder="Recipient full name" aria-label="Recipient full name">
-<input id="ship-label-line1" placeholder="Street address" aria-label="Street address">
-<input id="ship-label-line2" placeholder="Apartment / suite (optional)" aria-label="Apartment or suite">
-<input id="ship-label-city" placeholder="City" aria-label="City">
-<input id="ship-label-state" placeholder="State / province" aria-label="State or province">
-<input id="ship-label-zip" placeholder="Postal code" aria-label="Postal code">
-<input id="ship-label-country" placeholder="Country" aria-label="Country" value="US">
-<label><input id="ship-label-save-customer" type="checkbox"> Save this manually entered address as a new customer (no promotional-mail consent)</label>
-<label for="ship-label-logo">Garden Shed Clay logo image</label>
-<input type="file" id="ship-label-logo" accept="image/png,image/jpeg,image/webp">
-<label for="ship-label-start">First available label position (1–8)</label>
-<input id="ship-label-start" type="number" min="1" max="8" value="1">
-<label for="ship-label-copies">Number of identical labels</label>
-<input id="ship-label-copies" type="number" min="1" max="100" value="1">
-</div>
-<button type="button" id="ship-label-generate" class="button button-primary">Open Printable Labels</button>
-<p id="ship-label-feedback" role="status"></p>
-</details>
-
-
-    <p class="admin-note">
-      View website orders and fulfillment status for
-      Garden Shed Clay.
-    </p>
-  </div>
-
-  <div class="admin-actions">
-    <button
-      class="button button-primary"
-      id="load-orders-button"
-      type="button"
-    >
-      Load Orders
-    </button>
-  </div>
-
-  <p
-    id="manage-orders-status"
-    class="admin-status"
-    aria-live="polite"
-  ></p>
-
-  <div
-    id="order-list"
-    class="etsy-review-list"
-  ></div>
-</section>
-
 <form id="product-form" class="product-card-form">
-  
+  <h3>Create or Edit a Listing</h3>
+
   <div class="form-grid">
 
     <div class="form-group">
@@ -467,7 +464,7 @@
     <option value="shipped">Shipped</option>
   </select>
 </div>
-    
+
     <div class="form-group">
   <label class="form-label" for="collection">
     Collection
@@ -549,7 +546,7 @@
   id="image-primary-selector"
   class="form-group full"
 ></div>
-    
+
     <div class="form-group">
       <label class="form-label" for="colors">
         Colors / glazes
@@ -696,7 +693,7 @@
 >
   Create in Live Stripe
 </button>
-    
+
 <button
   class="button button-primary"
   id="publish-button"
@@ -714,7 +711,7 @@
 >
   Save Changes
 </button>
-    
+
     <button
       class="button"
       id="clear-form"
@@ -762,8 +759,251 @@
     </div>
   </div>
 </section>
+<section id="import-etsy-listings" class="product-card-form">
+  <div>
+    <p class="eyebrow">Etsy Migration</p>
+    <h2>Import Etsy CSV</h2>
 
+<p class="admin-note">
+  Upload an Etsy listings export to preview and review
+  listings before creating Stripe records or publishing
+  them to Garden Shed Clay.
+</p>
+
+  </div>
+
+  <div class="form-group">
+    <label
+      class="form-label"
+      for="etsy-csv-input"
+    >
+      Etsy CSV file
+    </label>
+
+<input
+  class="form-input"
+  id="etsy-csv-input"
+  type="file"
+  accept=".csv,text/csv"
+>
+
+  </div>
+
+  <div class="admin-actions">
+    <button
+      class="button button-primary"
+      id="import-etsy-button"
+      type="button"
+    >
+      Import Etsy CSV
+    </button>
+  </div>
+
+  <p
+    id="etsy-import-status"
+    class="admin-status"
+    aria-live="polite"
+  ></p>
+<div
+  id="etsy-review-list"
+  class="etsy-review-list"
+></div>
+</section>
+    </section>
+    <section class="workspace-panel" id="customers" data-workspace-panel aria-labelledby="customers-heading">
+      <div class="workspace-intro">
+        <div>
+          <h2 id="customers-heading" tabindex="-1">Customers</h2>
+          <p class="admin-note">Find customers and manage the address book.</p>
+        </div>
+
+      </div>
+<section class="product-card-form">
+  <div>
+    <p class="eyebrow">Customers</p>
+    <h2>Manage Customers</h2>
+
+    <p class="admin-note">
+      View customer records and sales history for
+      Garden Shed Clay.
+    </p>
+  </div>
+
+  <div class="form-field">
+  <label for="customer-search">
+    Search Customers
+  </label>
+
+  <input
+    id="customer-search"
+    type="search"
+    placeholder="Search by name, city, state, or source"
+  >
+</div>
+
+<div class="admin-actions">
+  <button
+    class="button button-primary"
+    id="load-customers-button"
+    type="button"
+  >
+    Load Customers
+  </button>
+</div>
+
+
+<details id="add-customer-panel" style="margin:12px 0">
+  <summary style="cursor:pointer;font-weight:bold">Add Customer Manually</summary>
+  <form id="add-customer-form" class="product-card-form" style="margin-top:12px">
+    <div class="form-grid" id="add-customer-fields"></div>
+    <label class="checkbox-item"><input type="checkbox" id="add-customer-mailing"> Customer has agreed to promotional mail</label>
+    <div class="admin-actions"><button class="button button-primary" type="submit">Save New Customer</button></div>
+    <p id="add-customer-status" role="status"></p>
+  </form>
+</details>
+<details style="margin:12px 0"><summary>Import Etsy Customers</summary><p>Upload Etsy Sold Orders CSV, preview new names, then approve additions.</p><input id="customer-etsy-file" type="file" accept=".csv"><button type="button" id="customer-etsy-preview" class="button">Preview</button><p id="customer-etsy-status"></p><div id="customer-etsy-list"></div><button type="button" id="customer-etsy-save" class="button button-primary" hidden>Approve New Customers</button></details><details id="mailing-labels" style="margin:12px 0"><summary>Avery 5160 / 8160 Mailing Labels</summary><p>30 labels per US Letter sheet. Print at Actual Size / 100%. Test on plain paper first.</p><label>Start at label <input id="customer-label-start" type="number" min="1" max="30" value="1"></label><button type="button" id="customer-label-download" class="button">Download PDF</button><p id="customer-label-status"></p><p>For individual or selected labels, choose customers below. The Download PDF button above still prints the full eligible mailing list.</p><button type="button" id="customer-label-selected" class="button">Print Selected 8160 Labels</button> <button type="button" id="customer-label-clear" class="button">Clear Selection</button> <span id="customer-label-count">0 selected</span></details>
+<p
+  id="manage-customers-status"
+  class="admin-status"
+  aria-live="polite"
+></p>
+
+  <div
+    id="customer-list"
+    class="etsy-review-list"
+  ></div>
+</section>
+    </section>
+    <section class="workspace-panel" id="inquiries" data-workspace-panel aria-labelledby="inquiries-heading">
+      <div class="workspace-intro">
+        <div>
+          <h2 id="inquiries-heading" tabindex="-1">Inquiries</h2>
+          <p class="admin-note">Review commissions and international shipping requests.</p>
+        </div>
+
+      </div>
+<section id="mto-admin" class="product-card-form">
+  <h2>Customer Inquiries — Made to Order &amp; International Shipping</h2>
+  <p>Inquiries are not paid orders. For international shipping, confirm destination, availability and total shipping cost before arranging separate Stripe payment. Never fulfill an inquiry as a paid order.</p>
+  <details style="margin:1rem 0"><summary>Add an earlier email-based commission inquiry</summary>
+    <form id="mto-manual-form" style="display:grid;gap:.6rem;max-width:650px;margin:1rem 0">
+      <label>Customer name <input name="name" required maxlength="120"></label>
+      <label>Email <input name="email" type="email" required maxlength="254"></label>
+      <label>Description <textarea name="details" required maxlength="3000" rows="3"></textarea></label>
+      <label>Quantity <input name="quantity" type="number" min="1" max="100" required value="1"></label>
+      <label>Preferred timeframe <input name="timeframe" maxlength="160"></label>
+      <label>Approximate budget <input name="budget" maxlength="160"></label>
+      <label>Date received <input name="receivedAt" type="date"></label>
+      <button type="submit" class="button">Save earlier inquiry</button>
+      <p id="mto-manual-status" role="status"></p>
+    </form>
+  </details>
+  <button type="button" id="mto-refresh">Refresh requests</button>
+  <p id="mto-status" role="status" aria-live="polite"></p>
+  <div id="mto-list"></div>
+</section>
+    </section>
+    <section class="workspace-panel" id="shipping-tools" data-workspace-panel aria-labelledby="shipping-tools-heading">
+      <div class="workspace-intro">
+        <div>
+          <h2 id="shipping-tools-heading" tabindex="-1">Shipping Tools</h2>
+          <p class="admin-note">Prepare customs paperwork and print labels.</p>
+        </div>
+
+      </div>
+      <div class="product-card-form">
+        <div>
+          <h3>Commercial Invoices</h3>
+          <p>Prepare customs invoices for export shipments.</p>
+          <a class="invoice-shortcut" href="/admin/commercial-invoices">Commercial Invoices</a>
+        </div>
+        <div>
+          <h3>Avery 5815 Shipping Labels</h3>
+<details id="ship-label-queue" style="margin:14px 0"><summary><strong>NEW — Avery 5815 Multi-Recipient Queue (Preview)</strong></summary><p>Combine orders, customers and manual recipients on one label sheet.</p><button type="button" class="button" id="ship-queue-add-manual">Add Manual Recipient</button> <button type="button" class="button" id="ship-queue-clear">Clear Queue</button><p id="ship-queue-count"></p><div id="ship-queue-items"></div><label>First available label position (1–8) <input id="ship-queue-start" type="number" min="1" max="8" value="1" style="width:70px"></label> <button type="button" class="button" id="ship-queue-export">Download 5815 PDF</button><p id="ship-queue-status" role="status"></p></details>
+<details id="shipping-labels" style="margin:14px 0"><summary><strong>Avery 5815 Branded Shipping Address Labels</strong></summary>
+<p>Choose an existing customer or enter an address. Select your Garden Shed Clay logo image (including its printed return address). Generate a printable 8-up sheet. These are address labels, not prepaid postage labels.</p>
+<label for="ship-label-customer">Existing customer (optional)</label>
+<select id="ship-label-customer"><option value="">Enter an address manually</option></select>
+<div style="display:grid;gap:8px;max-width:430px;margin:12px 0">
+<input id="ship-label-name" placeholder="Recipient full name" aria-label="Recipient full name">
+<input id="ship-label-line1" placeholder="Street address" aria-label="Street address">
+<input id="ship-label-line2" placeholder="Apartment / suite (optional)" aria-label="Apartment or suite">
+<input id="ship-label-city" placeholder="City" aria-label="City">
+<input id="ship-label-state" placeholder="State / province" aria-label="State or province">
+<input id="ship-label-zip" placeholder="Postal code" aria-label="Postal code">
+<input id="ship-label-country" placeholder="Country" aria-label="Country" value="US">
+<label><input id="ship-label-save-customer" type="checkbox"> Save this manually entered address as a new customer (no promotional-mail consent)</label>
+<label for="ship-label-logo">Garden Shed Clay logo image</label>
+<input type="file" id="ship-label-logo" accept="image/png,image/jpeg,image/webp">
+<label for="ship-label-start">First available label position (1–8)</label>
+<input id="ship-label-start" type="number" min="1" max="8" value="1">
+<label for="ship-label-copies">Number of identical labels</label>
+<input id="ship-label-copies" type="number" min="1" max="100" value="1">
+</div>
+<button type="button" id="ship-label-generate" class="button button-primary">Open Printable Labels</button>
+<p id="ship-label-feedback" role="status"></p>
+</details>
+        </div>
+        <a class="admin-tool-link" href="#mailing-labels">Avery 5160 / 8160 Mailing Labels</a>
+      </div>
+    </section>
   </main>
+
+<script>
+(() => {
+  const navigation = document.getElementById("admin-navigation");
+  const links = [...navigation.querySelectorAll("a")];
+  const panels = [...document.querySelectorAll("[data-workspace-panel]")];
+  const orders = document.getElementById("orders");
+
+  function show(target, focus = false) {
+    const panel = target?.closest("[data-workspace-panel]") ?? orders;
+
+    for (const candidate of panels) candidate.hidden = candidate !== panel;
+    for (const link of links) {
+      if (link.hash === "#" + panel.id) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+
+    if (target?.matches("details")) target.open = true;
+    if (!focus) return;
+
+    if (target && target !== panel) {
+      const focusTarget = target.querySelector("summary, h2, h3") ?? target;
+      if (!focusTarget.matches("summary")) focusTarget.tabIndex = -1;
+      focusTarget.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "start" });
+    } else {
+      panel.querySelector("h2").focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+  }
+
+  function fromHash(focus) {
+    show(document.getElementById(location.hash.slice(1)), focus);
+  }
+
+  document.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[href^="#"]');
+    const target = link && document.getElementById(link.hash.slice(1));
+    if (!target?.closest("[data-workspace-panel]")) return;
+    event.preventDefault();
+    if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+    show(target, true);
+  });
+
+  document.addEventListener("admin:reveal-tool", (event) => {
+    const target = event.target;
+    const hash = "#" + target.id;
+    if (location.hash !== hash) history.pushState(null, "", hash);
+    show(target, true);
+  });
+
+  window.addEventListener("hashchange", () => fromHash(true));
+  fromHash(Boolean(location.hash));
+})();
+</script>
 
   <script>
   (() => {
@@ -2412,33 +2652,51 @@ loadOrdersButton.addEventListener(
 
       const openOrders=orders.filter(order=>String(order.status||"").toLowerCase()!=="shipped");
       const completedOrders=orders.filter(order=>String(order.status||"").toLowerCase()==="shipped");
-      manageOrdersStatus.textContent =
-        `${openOrders.length} open · ${completedOrders.length} completed · ${orders.length} total orders.`;
+      const filters = document.createElement("div");
+      filters.className = "order-filters";
+      filters.setAttribute("role", "group");
+      filters.setAttribute("aria-label", "Filter orders by status");
 
-      const openSection=document.createElement("section");
-      const openHeading=document.createElement("h3");
-      openHeading.textContent=`Open Orders (${openOrders.length})`;
-      openSection.appendChild(openHeading);
-      const openList=document.createElement("div");
-      openSection.appendChild(openList);
-      if(!openOrders.length){const empty=document.createElement("p");empty.textContent="No open orders.";openList.appendChild(empty);}
-      orderList.appendChild(openSection);
+      const openFilter = document.createElement("button");
+      const completedFilter = document.createElement("button");
+      const openList = document.createElement("div");
+      const completedList = document.createElement("div");
+      const emptyOpen = document.createElement("p");
+      const emptyCompleted = document.createElement("p");
+      emptyOpen.textContent = "No open orders.";
+      emptyCompleted.textContent = "No completed orders.";
+      openList.append(emptyOpen);
+      completedList.append(emptyCompleted);
 
-      const completedSection=document.createElement("details");
-      completedSection.style.marginTop="24px";
-      const completedHeading=document.createElement("summary");
-      completedHeading.style.fontWeight="bold";
-      completedHeading.style.cursor="pointer";
-      completedHeading.textContent=`Completed Orders (${completedOrders.length}) — click to expand`;
-      completedSection.appendChild(completedHeading);
-      const completedList=document.createElement("div");
-      completedSection.appendChild(completedList);
-      orderList.appendChild(completedSection);
+      function selectOrderFilter(showCompleted) {
+        openFilter.setAttribute("aria-pressed", String(!showCompleted));
+        completedFilter.setAttribute("aria-pressed", String(showCompleted));
+        openList.hidden = showCompleted;
+        completedList.hidden = !showCompleted;
+      }
+
+      function updateOrderCounts() {
+        const open = openList.querySelectorAll(".order-admin-card").length;
+        const completed = completedList.querySelectorAll(".order-admin-card").length;
+        openFilter.textContent = `Open Orders (${open})`;
+        completedFilter.textContent = `Completed Orders (${completed})`;
+        emptyOpen.hidden = open > 0;
+        emptyCompleted.hidden = completed > 0;
+        manageOrdersStatus.textContent = `${open} open · ${completed} completed · ${orders.length} total orders.`;
+      }
+
+      openFilter.type = completedFilter.type = "button";
+      openFilter.addEventListener("click", () => selectOrderFilter(false));
+      completedFilter.addEventListener("click", () => selectOrderFilter(true));
+      filters.append(openFilter, completedFilter);
+      orderList.append(filters, openList, completedList);
+      selectOrderFilter(false);
 
       const renderOrder=(order,container)=> {
         const card =
           document.createElement("div");
 
+        card.className = "order-admin-card";
         card.style.padding = "16px";
         card.style.marginTop = "12px";
         card.style.border =
@@ -2587,20 +2845,13 @@ details.textContent =
 shippedButton.textContent =
   "Shipped";
 
-manageOrdersStatus.textContent =
-  "Order marked as shipped and moved to Completed Orders.";
-  card.remove();
-  if(openList.querySelectorAll(".order-admin-card").length===0){
-    const empty=document.createElement("p");empty.textContent="No open orders.";openList.appendChild(empty);
-  }
-  completedList.prepend(card);
-  completedSection.open=true;
-  completedHeading.textContent=`Completed Orders (${completedList.querySelectorAll(".order-admin-card").length}) — click to expand`;
-  openHeading.textContent=`Open Orders (${openList.querySelectorAll(".order-admin-card").length})`;
-  shippedButton.remove();
-  manageOrdersStatus.textContent=`${openList.querySelectorAll(".order-admin-card").length} open · ${completedList.querySelectorAll(".order-admin-card").length} completed · ${orders.length} total orders. Order marked as shipped.`;
-      
-      
+completedList.prepend(card);
+shippedButton.remove();
+updateOrderCounts();
+selectOrderFilter(true);
+completedFilter.focus();
+manageOrdersStatus.textContent += " Order marked as shipped.";
+
     } catch (error) {
       shippedButton.disabled = false;
       shippedButton.textContent =
@@ -2622,6 +2873,7 @@ manageOrdersStatus.textContent =
       };
       openOrders.forEach(order=>renderOrder(order,openList));
       completedOrders.forEach(order=>renderOrder(order,completedList));
+      updateOrderCounts();
       
     } catch (error) {
       manageOrdersStatus.textContent =
@@ -3217,26 +3469,7 @@ saveChangesButton.disabled =
 </script>
   
 
-<section id="mto-admin" style="max-width:1050px;margin:2rem auto;padding:1.25rem;border:1px solid #ccc;border-radius:10px">
-  <h2>Customer Inquiries — Made to Order &amp; International Shipping</h2>
-  <p>Inquiries are not paid orders. For international shipping, confirm destination, availability and total shipping cost before arranging separate Stripe payment. Never fulfill an inquiry as a paid order.</p>
-  <details style="margin:1rem 0"><summary>Add an earlier email-based commission inquiry</summary>
-    <form id="mto-manual-form" style="display:grid;gap:.6rem;max-width:650px;margin:1rem 0">
-      <label>Customer name <input name="name" required maxlength="120"></label>
-      <label>Email <input name="email" type="email" required maxlength="254"></label>
-      <label>Description <textarea name="details" required maxlength="3000" rows="3"></textarea></label>
-      <label>Quantity <input name="quantity" type="number" min="1" max="100" required value="1"></label>
-      <label>Preferred timeframe <input name="timeframe" maxlength="160"></label>
-      <label>Approximate budget <input name="budget" maxlength="160"></label>
-      <label>Date received <input name="receivedAt" type="date"></label>
-      <button type="submit" class="button">Save earlier inquiry</button>
-      <p id="mto-manual-status" role="status"></p>
-    </form>
-  </details>
-  <button type="button" id="mto-refresh">Refresh requests</button>
-  <p id="mto-status" role="status" aria-live="polite"></p>
-  <div id="mto-list"></div>
-</section>
+
 <script>
 (() => {
   const list = document.getElementById("mto-list");

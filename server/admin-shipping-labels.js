@@ -33,7 +33,7 @@
   el("ship-label-start").value="1";
   el("ship-label-copies").value="1";
   status.textContent="Selected "+customer.name+". Choose your logo image, then open one printable label.";
-  el("ship-label-generate").scrollIntoView({behavior:"smooth",block:"center"});
+  panel?.dispatchEvent(new CustomEvent("admin:reveal-tool", { bubbles: true }));
  };
  window.gscPrepareOrder5815=function(recipient){
   const panel=el("ship-label-generate").closest("details");if(panel)panel.open=true;
@@ -44,7 +44,7 @@
   el("ship-label-save-customer").checked=false;
   el("ship-label-start").value="1";el("ship-label-copies").value="1";
   status.textContent="Order shipping address loaded. Select logo, verify address, and print one label.";
-  el("ship-label-generate").scrollIntoView({behavior:"smooth",block:"center"});
+  panel?.dispatchEvent(new CustomEvent("admin:reveal-tool", { bubbles: true }));
  };
  const htmlEscape=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  el("ship-label-generate").addEventListener("click",async()=>{
