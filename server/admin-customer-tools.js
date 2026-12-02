@@ -59,7 +59,7 @@
    candidates=[];save.hidden=true;list.replaceChildren();
   }catch(e){status.textContent=e.message;}finally{save.disabled=false;}
  });
- window.gscPrint8160=async function(ids){
+ async function printSelectedMailingLabels(ids){
   const status=$("customer-label-status"),start=Number($("customer-label-start").value);
   if(!Number.isInteger(start)||start<1||start>30){status.textContent="Choose starting position 1–30.";return;}
   if(!Array.isArray(ids)||!ids.length){status.textContent="Select at least one customer.";return;}
@@ -71,7 +71,11 @@
    a.href=url;a.download="garden-shed-clay-selected-avery-8160.pdf";document.body.appendChild(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(url),2000);status.textContent="Selected labels downloaded. Print at 100% / Actual Size.";
   }catch(e){status.textContent=e.message;}
- };
+ }
+ $("customer-label-selected").addEventListener("click",()=>{
+  const ids=[...$("customer-label-recipients").selectedOptions].map(option=>option.value);
+  printSelectedMailingLabels(ids);
+ });
  $("customer-label-download").addEventListener("click",async()=>{
   const status=$("customer-label-status"),start=Number($("customer-label-start").value);
   if(!Number.isInteger(start)||start<1||start>30){status.textContent="Choose 1–30.";return;}

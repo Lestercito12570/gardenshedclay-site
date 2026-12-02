@@ -1,101 +1,203 @@
-(()=>{
- const el=id=>document.getElementById(id),status=el("ship-label-feedback");
- const fields=["name","line1","line2","city","state","zip","country"];
- let customers=[];
- const select=el("ship-label-customer");
- async function load(){
-  try{
-   const r=await fetch("/api/admin/customers",{cache:"no-store"});
-   if(!r.ok)throw Error("Customer list unavailable");
-   const data=await r.json();
-   customers=(data.customers||[]).filter(c=>c.status!=="inactive"&&c.name);
-   customers.sort((a,b)=>a.name.localeCompare(b.name));
-   for(let i=0;i<customers.length;i++){
-    const option=document.createElement("option");option.value=String(i);option.textContent=customers[i].name;select.appendChild(option);
-   }
-  }catch(e){status.textContent="Existing customers unavailable; manual entry still works.";}
- }
- select.addEventListener("change",()=>{
-  if(select.value==="")return;
-  const c=customers[Number(select.value)],a=c.shippingAddress||{};
-  const values=[c.name,a.address1,a.address2,a.city,a.state,a.postalCode,a.country||"US"];
-  fields.forEach((f,i)=>el("ship-label-"+f).value=values[i]||"");
- });
- window.gscPrepare5815=function(customer){
-  const panel=el("ship-label-generate").closest("details");
-  if(panel)panel.open=true;
-  const index=customers.findIndex(c=>c.customerId===customer.customerId);
-  select.value=index>=0?String(index):"";
-  const a=customer.shippingAddress||{};
-  const values=[customer.name,a.address1,a.address2,a.city,a.state,a.postalCode,a.country||"US"];
-  fields.forEach((f,i)=>el("ship-label-"+f).value=values[i]||"");
-  el("ship-label-save-customer").checked=false;
-  el("ship-label-start").value="1";
-  el("ship-label-copies").value="1";
-  status.textContent="Selected "+customer.name+". Choose your logo image, then open one printable label.";
-  panel?.dispatchEvent(new CustomEvent("admin:reveal-tool", { bubbles: true }));
- };
- window.gscPrepareOrder5815=function(recipient){
-  const panel=el("ship-label-generate").closest("details");if(panel)panel.open=true;
-  select.value="";
-  const a=recipient.address;
-  const values=[recipient.name,a.address1,a.address2,a.city,a.state,a.postalCode,a.country||"US"];
-  fields.forEach((f,i)=>el("ship-label-"+f).value=values[i]||"");
-  el("ship-label-save-customer").checked=false;
-  el("ship-label-start").value="1";el("ship-label-copies").value="1";
-  status.textContent="Order shipping address loaded. Select logo, verify address, and print one label.";
-  panel?.dispatchEvent(new CustomEvent("admin:reveal-tool", { bubbles: true }));
- };
- const htmlEscape=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- el("ship-label-generate").addEventListener("click",async()=>{
-  const values=fields.map(f=>el("ship-label-"+f).value.trim());
-  const [name,line1,line2,city,state,zip,country]=values;
-  const start=Number(el("ship-label-start").value),copies=Number(el("ship-label-copies").value);
-  if(!name||!line1||!city||!state||!zip){status.textContent="Enter recipient name, street, city, state and postal code.";return;}
-  if(!Number.isInteger(start)||start<1||start>8||!Number.isInteger(copies)||copies<1||copies>100){status.textContent="Start must be 1–8; copies must be 1–100.";return;}
-  const file=el("ship-label-logo").files[0];
-  if(!file||!["image/png","image/jpeg","image/webp"].includes(file.type)){status.textContent="Select your supplied Garden Shed Clay logo image (PNG, JPEG or WebP).";return;}
-  if(file.size>4000000){status.textContent="Logo must be under 4 MB.";return;}
-  if(el("ship-label-save-customer").checked){
-   if(select.value!==""){status.textContent="This address belongs to a selected customer. Uncheck Save as new customer to print without changing the customer list.";return;}
-   if(!window.confirm("Save this recipient as a new customer before printing? Promotional mailing will remain disabled."))return;
-   const payload={name,email:"",phone:"",notes:"Saved from Avery 5815 shipping label",address1:line1,address2:line2,city,state,postalCode:zip,country:country||"US",mailingEligible:false};
-   try{
-    const response=await fetch("/api/admin/customers",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-    if(!response.ok){const error=await response.json();throw Error(error.error||"Unable to save customer.");}
-    el("ship-label-save-customer").checked=false;
-    status.textContent="Customer saved. Preparing label.";
-    select.replaceChildren(new Option("Enter an address manually",""));await load();
-   }catch(e){status.textContent=e.message;return;}
+(() => {
+  const el = (id) => document.getElementById(id);
+  const section = el("shipping-labels");
+  const status = el("ship-label-feedback");
+  const addressList = el("ship-label-customer");
+  const batchRecipients = el("customer-label-recipients");
+  const loadButton = el("ship-label-load");
+  const labelType = el("ship-label-type");
+  const startInput = el("ship-label-start");
+  const copiesInput = el("ship-label-copies");
+  const saveCustomer = el("ship-label-save-customer");
+  const generate = el("ship-label-generate");
+  const addToBatch = el("ship-label-add-to-queue");
+  const fields = ["name", "line1", "line2", "city", "state", "zip", "country"];
+  const shipping = () => labelType.value === "shipping";
+  let customers = new Map();
+  let existingCustomer = false;
+
+  function setAddress(name, address, customerId = "") {
+    const { address1, address2, city, state, postalCode, country } = address;
+    const values = [name, address1, address2, city, state, postalCode, country || "US"];
+    fields.forEach((field, index) => { el("ship-label-" + field).value = values[index] || ""; });
+    existingCustomer = Boolean(customerId);
+    saveCustomer.checked = false;
+    saveCustomer.disabled = existingCustomer;
   }
-  const popup=window.open("","_blank");
-  if(!popup){status.textContent="Allow popups to open the printable sheet.";return;}
-  const reader=new FileReader();
-  reader.onerror=()=>{popup.close();status.textContent="Unable to read logo.";};
-  reader.onload=()=>{
-   const lines=[name,line1,line2,city+", "+state+" "+zip,country&& !["US","USA","UNITED STATES"].includes(country.toUpperCase())?country:""].filter(Boolean);
-   const blocks=[];
-   for(let i=0;i<start-1+copies;i++){
-    if(i<start-1){blocks.push('<div class="label"></div>');continue;}
-    blocks.push('<div class="label"><img class="logo" alt="" src="'+reader.result+'"><div class="recipient">'+lines.map((v,j)=>'<div'+(j===0?' class="name"':'')+'>'+htmlEscape(v)+'</div>').join("")+'</div></div>');
-   }
-   const pages=[];
-   for(let i=0;i<blocks.length;i+=8){
-    const group=blocks.slice(i,i+8);
-    while(group.length<8)group.push('<div class="label"></div>');
-    pages.push('<section class="sheet">'+group.join("")+'</section>');
-   }
-   const doc='<!doctype html><html><head><meta charset="utf-8"><title>Garden Shed Clay — Avery 5815</title><style>'+
-    '@page{size:letter;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;background:white;color:black;font-family:"Times New Roman",Times,serif}'+
-    '.sheet{width:8.5in;height:11in;padding:.5in .25in;display:grid;grid-template-columns:4in 4in;grid-template-rows:repeat(4,2.5in);break-after:page;page-break-after:always}'+
-    '.sheet:last-child{break-after:auto;page-break-after:auto}.label{width:4in;height:2.5in;overflow:hidden;padding:.12in .20in;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}'+
-    '.logo{width:78%;height:.80in;align-self:center;object-fit:contain;object-position:center top}.recipient{font-size:13pt;line-height:1.2;margin-top:.10in;padding-top:.09in;border-top:1px solid #222;overflow-wrap:anywhere}.recipient .name{font-weight:normal;font-size:14pt}'+
-    '@media screen{body{background:#ddd}.sheet{margin:18px auto;background:white;box-shadow:0 1px 8px #aaa}}'+
-    '</style></head><body>'+pages.join("")+'</body></html>';
-   popup.document.open();popup.document.write(doc);popup.document.close();
-   status.textContent="Printable labels opened. Use Print → Save as PDF or print at 100%, US Letter, no margins or scaling.";
+
+  async function loadAddresses() {
+    loadButton.disabled = true;
+    status.textContent = "Loading address list…";
+    try {
+      const response = await fetch("/api/admin/customers", { cache: "no-store" });
+      if (!response.ok) throw Error("Address list unavailable. You can still enter an address manually.");
+      const data = await response.json();
+      const records = (data.customers || [])
+        .filter((customer) => customer.status !== "inactive" && customer.name && customer.customerId)
+        .sort((a, b) => a.name.localeCompare(b.name));
+      const current = addressList.value;
+      const selected = new Set([...batchRecipients.selectedOptions].map((option) => option.value));
+      customers = new Map(records.map((customer) => [String(customer.customerId), customer]));
+      addressList.replaceChildren(new Option("Enter an address manually", ""));
+      batchRecipients.replaceChildren();
+      for (const [id, customer] of customers) {
+        const address = customer.shippingAddress || {};
+        const label = [customer.name, address.city, address.state].filter(Boolean).join(" · ");
+        addressList.add(new Option(label, id));
+        batchRecipients.add(new Option(label, id, false, selected.has(id)));
+      }
+      addressList.value = customers.has(current) ? current : "";
+      status.textContent = records.length ? "Address list loaded." : "No saved addresses found.";
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      loadButton.disabled = false;
+    }
+  }
+
+  window.gscUseLabelAddress = (name, address = {}, customerId = "") => {
+    setAddress(name, address, customerId);
+    addressList.value = customers.has(String(customerId)) ? String(customerId) : "";
+    status.textContent = "Address loaded. Choose a label type and verify the details.";
+    section.dispatchEvent(new CustomEvent("admin:reveal-tool", { bubbles: true }));
   };
-  reader.readAsDataURL(file);
- });
- load();
+
+  loadButton.addEventListener("click", loadAddresses);
+  addressList.addEventListener("change", () => {
+    const customer = customers.get(addressList.value);
+    setAddress(customer?.name, customer?.shippingAddress || {}, customer?.customerId);
+    status.textContent = "";
+  });
+
+  function updateLabelType() {
+    const max = shipping() ? 8 : 30;
+    startInput.max = max;
+    if (Number(startInput.value) > max) startInput.value = "1";
+    el("ship-label-start-label").textContent = "Starting position (1–" + max + ")";
+    el("ship-label-brand").hidden = !shipping();
+    addToBatch.hidden = !shipping();
+    generate.textContent = shipping() ? "Download Shipping Labels" : "Open Printable Mailing Labels";
+  }
+  labelType.addEventListener("change", updateLabelType);
+  updateLabelType();
+
+  function readAddress() {
+    const address = Object.fromEntries(fields.map((field) => [field, el("ship-label-" + field).value.trim()]));
+    if (["name", "line1", "city", "state", "zip"].every((field) => address[field])) return address;
+    status.textContent = "Enter recipient name, street, city, state or province, and postal code.";
+    return null;
+  }
+
+  async function saveAddress(address) {
+    if (!saveCustomer.checked || existingCustomer) return true;
+    if (!window.confirm("Save this recipient as a new customer? Promotional mailing will remain disabled.")) return false;
+    const { name, line1, line2, city, state, zip, country } = address;
+    const payload = { name, email: "", phone: "", notes: "Saved from Shipping Tools", address1: line1,
+      address2: line2, city, state, postalCode: zip, country: country || "US", mailingEligible: false };
+    const response = await fetch("/api/admin/customers", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+    });
+    if (!response.ok) {
+      const error = await response.json();
+      throw Error(error.error || "Unable to save customer.");
+    }
+    saveCustomer.checked = false;
+    await loadAddresses();
+    return true;
+  }
+
+  window.gscDownloadShippingLabels = async (start, entries) => {
+    const response = await fetch("/api/admin/avery-5815-queue.pdf", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ start, entries })
+    });
+    if (!response.ok) {
+      const error = await response.json();
+      throw Error(error.error || "Unable to generate shipping labels.");
+    }
+    const url = URL.createObjectURL(await response.blob());
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "GardenShedClay_Avery5815.pdf";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  };
+
+  function printMailingLabels(popup, address, start, copies) {
+    const { name, line1, line2, city, state, zip, country } = address;
+    const international = !["US", "USA", "UNITED STATES"].includes(country.toUpperCase());
+    const lines = [name, line1, line2, city + ", " + state + " " + zip, international ? country : ""].filter(Boolean);
+    const doc = popup.document;
+    doc.open();
+    doc.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Avery 5160 / 8160 Mailing Labels</title></head><body></body></html>');
+    doc.close();
+    const style = doc.createElement("style");
+    style.textContent = '@page{size:letter;margin:0}*{box-sizing:border-box}body{margin:0;color:#000;background:white}.sheet{width:8.5in;height:11in;padding:.5in .1875in;display:grid;grid-template-columns:repeat(3,2.625in);column-gap:.125in;grid-template-rows:repeat(10,1in);break-after:page}.sheet:last-child{break-after:auto}.label{padding:.12in .10in;overflow:hidden;font:9pt/1.25 Arial,sans-serif;overflow-wrap:anywhere;white-space:pre-line}@media screen{body{background:#ddd}.sheet{background:white;margin:15px auto;box-shadow:0 1px 8px #aaa}}';
+    doc.head.append(style);
+    const pages = Math.ceil((start - 1 + copies) / 30);
+    const text = lines.join("\n");
+    for (let page = 0; page < pages; page++) {
+      const sheet = doc.createElement("section");
+      sheet.className = "sheet";
+      for (let slot = 1; slot <= 30; slot++) {
+        const label = doc.createElement("div");
+        label.className = "label";
+        const index = page * 30 + slot - start;
+        if (index >= 0 && index < copies) label.textContent = text;
+        sheet.append(label);
+      }
+      doc.body.append(sheet);
+    }
+    popup.focus();
+  }
+
+  generate.addEventListener("click", async () => {
+    const address = readAddress();
+    if (!address) return;
+    const isShipping = shipping();
+    const max = isShipping ? 8 : 30;
+    const start = Number(startInput.value);
+    const copies = Number(copiesInput.value);
+    if (!Number.isInteger(start) || start < 1 || start > max || !Number.isInteger(copies) || copies < 1 || copies > 100) {
+      status.textContent = "Choose a starting position from 1 to " + max + " and 1–100 copies.";
+      return;
+    }
+    const popup = isShipping ? null : window.open("", "_blank");
+    if (!isShipping && !popup) {
+      status.textContent = "Allow pop-ups to open the printable sheet.";
+      return;
+    }
+
+    generate.disabled = true;
+    try {
+      if (!(await saveAddress(address))) {
+        popup?.close();
+        return;
+      }
+      if (isShipping) await window.gscDownloadShippingLabels(start, [{ address, copies }]);
+      else printMailingLabels(popup, address, start, copies);
+      status.textContent = "Print on US Letter at 100% / Actual Size.";
+    } catch (error) {
+      popup?.close();
+      status.textContent = error.message;
+    } finally {
+      generate.disabled = false;
+    }
+  });
+
+  addToBatch.addEventListener("click", () => {
+    const address = readAddress();
+    if (!address) return;
+    const copies = Number(copiesInput.value);
+    if (!Number.isInteger(copies) || copies < 1 || copies > 100) {
+      status.textContent = "Choose 1–100 copies.";
+      return;
+    }
+    window.gscAdd5815ToQueue({ name: address.name, address: {
+      address1: address.line1, address2: address.line2, city: address.city, state: address.state,
+      postalCode: address.zip, country: address.country
+    } }, "Address Labels", copies);
+  });
 })();

@@ -13,7 +13,6 @@ function addressFrom(source){
 function complete(r){return !!(r.name&&r.line1&&r.city&&r.state&&r.zip);}
 function escape(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function show() {
-  if (panel.open && !panel.closest("[hidden]")) return;
   panel.open = true;
   panel.dispatchEvent(new CustomEvent("admin:reveal-tool", { bubbles: true }));
 }
@@ -36,8 +35,8 @@ function render(){
  const count=queue.reduce((sum,item)=>sum+(Number.isInteger(item.copies)?item.copies:0),0);
  $("ship-queue-count").textContent=count+" label(s) from "+queue.length+" recipient(s)";
 }
-window.gscAdd5815ToQueue=(source,origin="Order")=>{
- queue.push({source:origin,address:addressFrom(source),copies:1});render();show();
+window.gscAdd5815ToQueue=(source,origin="Order",copies=1)=>{
+ queue.push({source:origin,address:addressFrom(source),copies});render();show();
  status.textContent=complete(queue[queue.length-1].address)?"Added to queue. Verify address and quantity.":"Added to queue. Complete the missing address before exporting.";
 };
 $("ship-queue-add-manual").onclick=()=>window.gscAdd5815ToQueue({name:"",shippingAddress:{}},"Manual");
@@ -51,12 +50,7 @@ $("ship-queue-export").onclick=async()=>{
  }
  try{
   status.textContent="Preparing PDF…";
-  const response=await fetch("/api/admin/avery-5815-queue.pdf",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({start,entries:queue})});
-  if(!response.ok){const error=await response.json();throw Error(error.error||"PDF generation failed.");}
-  const blob=await response.blob();
-  const url=URL.createObjectURL(blob);
-  const link=document.createElement("a");link.href=url;link.download="GardenShedClay_Avery5815.pdf";document.body.append(link);link.click();link.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  await window.gscDownloadShippingLabels(start, queue);
   status.textContent="PDF downloaded. Print at Actual Size / 100% and verify against plain paper before using label stock.";
  }catch(e){status.textContent=e.message;}
 };
