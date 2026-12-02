@@ -1765,6 +1765,50 @@
       "etsyListed": true,
       "stripeProductId": "prod_VjoGL87ltw0oRG",
       "stripePriceId": "price_1UiKeDDTEEQD8p6ZOgyB5gmh"
+    },
+    {
+      "id": "spoon-rest-in-blue-with-purple",
+      "name": "Spoon Rest in Blue with Purple",
+      "slug": "spoon-rest-in-blue-with-purple",
+      "description": "This is a stoneware spoon rest in blue with purple glazes.\n\nHandmade, this spoon rest is micro and dishwasher safe.",
+      "price": 12.75,
+      "currency": "USD",
+      "inventory": 1,
+      "fulfillmentStatus": "available",
+      "collection": "Kitchen",
+      "sortOrder": 10,
+      "colors": [],
+      "dishwasherSafe": true,
+      "microwaveSafe": true,
+      "tags": [
+        "spoon_rest",
+        "stoneware",
+        "ceramic",
+        "pottery",
+        "studio_pottery",
+        "handmade_pottery",
+        "kitchenware",
+        "purple",
+        "violet",
+        "blue"
+      ],
+      "readyToShip": true,
+      "leadTime": "",
+      "shipping": {
+        "type": "flat-rate",
+        "price": 7
+      },
+      "images": [
+        "product-images/spoon-rest-in-blue-with-purple-01.jpg",
+        "product-images/spoon-rest-in-blue-with-purple-02.jpg",
+        "product-images/spoon-rest-in-blue-with-purple-03.jpg",
+        "product-images/spoon-rest-in-blue-with-purple-04.jpg"
+      ],
+      "featured": false,
+      "published": true,
+      "etsyListed": true,
+      "stripeProductId": "prod_VjoHYW0BAe7Cyv",
+      "stripePriceId": "price_1UiKepDTEEQD8p6Zikm3T6VB"
     }
   ]
 }
