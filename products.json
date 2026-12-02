@@ -1810,6 +1810,48 @@
       "etsyListed": true,
       "stripeProductId": "prod_VjoHYW0BAe7Cyv",
       "stripePriceId": "price_1UiKepDTEEQD8p6Zikm3T6VB"
+    },
+    {
+      "id": "elegant-rustic-celadon-ceramic-jar-chic-modern-decor",
+      "name": "Elegant Rustic Celadon Ceramic Jar - Chic & Modern Decor",
+      "slug": "elegant-rustic-celadon-ceramic-jar-chic-modern-decor",
+      "description": "Discover our beautiful Celadon Ceramic Container, the perfect blend of elegance and rustic charm. This modern storage solution adds a touch of sophistication to any space while keeping your essentials organized. Handcrafted with care, its stunning celadon glaze enhances its unique character. Ideal for kitchen counters, living rooms, or as a decorative accent in any room. Elevate your home decor with this versatile container that is as functional as it is stylish. Order yours today for a chic storage upgrade!  3\" x 4\"",
+      "price": 15,
+      "currency": "USD",
+      "inventory": 1,
+      "fulfillmentStatus": "available",
+      "collection": "Home",
+      "sortOrder": 10,
+      "colors": [],
+      "dishwasherSafe": true,
+      "microwaveSafe": true,
+      "tags": [
+        "pencil_holder",
+        "minimalist_ceramics",
+        "unique_pottery_piece",
+        "small_ceramic_jar",
+        "contemporary_pottery",
+        "rustic_modern_design",
+        "functional_art_piece",
+        "handcrafted_storage",
+        "handmade_home_gift",
+        "decorative_storage",
+        "handmade_ceramic_jar",
+        "ceramic_organizer",
+        "pottery_jar"
+      ],
+      "readyToShip": true,
+      "leadTime": "",
+      "shipping": {
+        "type": "flat-rate",
+        "price": 7
+      },
+      "images": [],
+      "featured": false,
+      "published": true,
+      "etsyListed": true,
+      "stripeProductId": "prod_VjoOC9rucgPDPb",
+      "stripePriceId": "price_1UiKloDTEEQD8p6Z9DXglaW7"
     }
   ]
 }
