@@ -194,6 +194,9 @@
       if (role === "importer") {
         fields.querySelector('[data-field="region"]').required = false;
         fields.querySelector('[data-field="postal"]').required = false;
+        const email = fields.querySelector('[data-field="email"]');
+        email.required = false;
+        email.parentElement.firstChild.textContent = "Email (optional)";
         const countryLabel = document.createElement("label");
         countryLabel.textContent = "Destination country";
         const country = document.createElement("input");
