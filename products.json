@@ -1425,7 +1425,7 @@
       "price": 410,
       "currency": "USD",
       "inventory": 0,
-      "fulfillmentStatus": "pending-shipment",
+      "fulfillmentStatus": "shipped",
       "collection": "Kitchen",
       "sortOrder": 10,
       "colors": [
