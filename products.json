@@ -1895,7 +1895,7 @@
         "product-images/handcrafted-blue-pie-plate-rustic-pottery-with-purple-rim-03.jpg",
         "product-images/handcrafted-blue-pie-plate-rustic-pottery-with-purple-rim-04.jpg"
       ],
-      "featured": false,
+      "featured": true,
       "published": true,
       "etsyListed": true,
       "stripeProductId": "prod_VjoV4ao6aQLl8r",
