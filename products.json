@@ -408,7 +408,7 @@
         "product-images/garden-watering-dish-for-bees-and-birds-05.jpg",
         "product-images/garden-watering-dish-for-bees-and-birds-06.jpg"
       ],
-      "featured": false,
+      "featured": true,
       "published": true,
       "etsyListed": true,
       "stripeProductId": "prod_V3lSMJWn2JgJ2d",
