@@ -571,11 +571,11 @@
       "email": null,
       "phone": null,
       "shippingAddress": {
-        "address1": "28306 Plantation Dr Ne",
+        "address1": "472 Ivy Park Ln, NE",
         "address2": "",
         "city": "Atlanta",
         "state": "GA",
-        "postalCode": "30324-2951",
+        "postalCode": "30342",
         "country": "United States"
       },
       "sources": [
