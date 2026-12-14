@@ -1900,6 +1900,50 @@
       "etsyListed": true,
       "stripeProductId": "prod_VjoV4ao6aQLl8r",
       "stripePriceId": "price_1UiKsjDTEEQD8p6ZV2LJAWWc"
+    },
+    {
+      "id": "spoon-rest-in-khaki-baby-blue",
+      "name": "Spoon Rest in Khaki / Baby Blue.",
+      "slug": "spoon-rest-in-khaki-baby-blue",
+      "description": "This is a stoneware spoon rest in a beautiful khaki (tan) and baby blue (Tiffany blue) glaze. A beautiful, rustic and utilitarian piece of art for the kitchen!\n\nLike all of my pottery, this is handmade and dishwasher safe.",
+      "price": 18,
+      "currency": "USD",
+      "inventory": 1,
+      "fulfillmentStatus": "available",
+      "collection": "",
+      "sortOrder": 10,
+      "colors": [],
+      "dishwasherSafe": true,
+      "microwaveSafe": true,
+      "tags": [
+        "spoon_rest",
+        "stoneware",
+        "ceramic",
+        "pottery",
+        "studio_pottery",
+        "handmade_pottery",
+        "kitchenware",
+        "red",
+        "fire_truck"
+      ],
+      "readyToShip": true,
+      "leadTime": "",
+      "shipping": {
+        "type": "flat-rate",
+        "price": 0
+      },
+      "images": [
+        "product-images/spoon-rest-in-khaki-baby-blue-01.jpg",
+        "product-images/spoon-rest-in-khaki-baby-blue-02.jpg",
+        "product-images/spoon-rest-in-khaki-baby-blue-03.jpg",
+        "product-images/spoon-rest-in-khaki-baby-blue-04.jpg",
+        "product-images/spoon-rest-in-khaki-baby-blue-05.jpg"
+      ],
+      "featured": false,
+      "published": true,
+      "etsyListed": true,
+      "stripeProductId": "prod_VoE7usQXgqO0Tj",
+      "stripePriceId": "price_1UmbfiDTEEQD8p6Zs48cj1KG"
     }
   ]
 }
