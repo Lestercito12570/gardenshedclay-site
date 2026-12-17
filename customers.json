@@ -3746,6 +3746,32 @@
       "mailingEligible": false,
       "createdAt": "2026-12-17T20:21:52.428Z",
       "updatedAt": "2026-12-17T20:21:52.428Z"
+    },
+    {
+      "customerId": "manual-a6750348-e5aa-4ae3-83e8-46f3e86537f0",
+      "name": "Mollie Marie Coon",
+      "companyAttention": "",
+      "email": "",
+      "phone": "",
+      "shippingAddress": {
+        "address1": "6156 S Kodiak E",
+        "address2": "",
+        "city": "Fort Mohave",
+        "state": "AZ",
+        "postalCode": "86426-7018",
+        "country": "US"
+      },
+      "sources": [
+        "Manual"
+      ],
+      "stripeCustomerId": null,
+      "mailerLite": null,
+      "sales": [],
+      "notes": "",
+      "status": "active",
+      "mailingEligible": false,
+      "createdAt": "2026-12-17T20:22:42.482Z",
+      "updatedAt": "2026-12-17T20:22:42.482Z"
     }
   ]
 }
