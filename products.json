@@ -473,7 +473,7 @@
       "description": "Discover our stunning wheel thrown, handmade ceramic container in a beautiful celadon glaze. This piece showcases a modern design with rustic charm, perfect for any home decor. Its minimalist and basic form measures 3 x 4, making it an ideal accent for your tabletop or a thoughtful gift for a loved one. Elevate your space with this unique ceramic container that blends style and function seamlessly. Add a touch of artistry to your collection today!",
       "price": 15,
       "currency": "USD",
-      "inventory": 1,
+      "inventory": 0,
       "collection": "Home",
       "sortOrder": 10,
       "colors": [],
@@ -512,7 +512,10 @@
       "published": true,
       "etsyListed": true,
       "stripeProductId": "prod_V3lU5Ywtbeftfp",
-      "stripePriceId": "price_1U3dxUDTEEQD8p6ZT4cYH4IQ"
+      "stripePriceId": "price_1U3dxUDTEEQD8p6ZT4cYH4IQ",
+      "inventoryAppliedCheckoutSessions": [
+        "cs_live_bgDaL5jho6V1MYIqQIXk7ZEz9vuX5hq1KD33GWti2uXcpw3T6NSyDOGFDb"
+      ]
     },
     {
       "id": "wheel-thrown-handmade-celadon-container-modern-rustic-design-minimalist-3x4-inches",
@@ -1973,7 +1976,11 @@
       "published": true,
       "etsyListed": false,
       "stripeProductId": "prod_VpVG9MtBFGB702",
-      "stripePriceId": "price_1UnqGDDTEEQD8p6ZhBPNW7Vp"
+      "stripePriceId": "price_1UnqGDDTEEQD8p6ZhBPNW7Vp",
+      "commissionPrepaid": true,
+      "inventoryAppliedCheckoutSessions": [
+        "cs_live_bgDaL5jho6V1MYIqQIXk7ZEz9vuX5hq1KD33GWti2uXcpw3T6NSyDOGFDb"
+      ]
     }
   ]
-}
+}\n
