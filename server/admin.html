@@ -148,6 +148,11 @@
       font-weight: 700;
     }
 
+    .order-items { border: 1px solid #ddd3c8; border-radius: 6px; margin: 12px 0; padding: 12px; }
+    .order-item-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 0; }
+    .order-item-row + .order-item-row { border-top: 1px solid #eee7de; }
+    .order-item-row label { margin: 0; }
+    .order-item-row input[type="checkbox"] { width: auto; }
     .admin-note {
       max-width: 700px;
       color: #6f695f;
@@ -2691,6 +2696,7 @@ customers.forEach((customer) => {
         if (Number.isFinite(quantity)) total += quantity;
       });
       add(body, "p", "Total pieces: " + total);
+      if (order.shipmentOnly) add(body, "p", "Items in this shipment only.");
       if (!customerCopy) {
         const notes = add(body, "section", undefined, "notes");
         add(notes, "div", "☐ Fragile — handmade pottery; cushion and protect each piece");
@@ -2824,35 +2830,107 @@ const orderDate =
         card.appendChild(title);
         card.appendChild(details);
 
-        const items =
-          document.createElement("p");
+        const isCompleted = order.status === "shipped";
+        const lines = Array.isArray(order.items) ? order.items : [];
+        const selection = [];
+        const itemList = document.createElement("fieldset");
+        itemList.className = "order-items";
+        const legend = document.createElement("legend");
+        legend.textContent = isCompleted ? "Shipped items" : "Select items for this shipment";
+        itemList.appendChild(legend);
+        if (!lines.length) {
+          const empty = document.createElement("p");
+          empty.textContent = "No item details available.";
+          itemList.appendChild(empty);
+        }
+        for (const [index, item] of lines.entries()) {
+          const ordered = Number(item.quantity);
+          const shipped = Number(item.shippedQuantity ?? (isCompleted ? ordered : 0));
+          const valid = Number.isSafeInteger(ordered) && ordered > 0 &&
+            Number.isSafeInteger(shipped) && shipped >= 0 && shipped <= ordered;
+          const remaining = valid ? ordered - shipped : 0;
+          const row = document.createElement("div");
+          row.className = "order-item-row";
+          const label = document.createElement("label");
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.disabled = isCompleted || remaining === 0;
+          checkbox.checked = isCompleted && valid;
+          label.append(checkbox, document.createTextNode(" " + (item.name || "Item")));
+          row.appendChild(label);
+          const summary = document.createElement("span");
+          summary.className = "admin-note";
+          summary.textContent = valid
+            ? `Ordered: ${ordered} · Shipped: ${shipped} · Remaining: ${remaining}`
+            : "Invalid quantity — review order";
+          row.appendChild(summary);
+          let qtyInput = null;
+          if (!isCompleted && remaining > 1) {
+            const qtyLabel = document.createElement("label");
+            qtyLabel.textContent = "Quantity to ship ";
+            qtyInput = document.createElement("input");
+            qtyInput.type = "number";
+            qtyInput.min = "1";
+            qtyInput.max = String(remaining);
+            qtyInput.step = "1";
+            qtyInput.value = String(remaining);
+            qtyInput.disabled = true;
+            qtyInput.style.width = "72px";
+            qtyLabel.appendChild(qtyInput);
+            row.appendChild(qtyLabel);
+          }
+          selection.push({ index, item, checkbox, qtyInput, ordered, shipped, remaining, valid });
+          itemList.appendChild(row);
+        }
+        card.appendChild(itemList);
 
-        const itemNames =
-          Array.isArray(order.items)
-            ? order.items
-                .map((item) => {
-                  const quantity =
-                    Number(item.quantity || 0);
-
-                  const name =
-                    item.name ||
-                    "Item";
-
-                  return quantity > 1
-                    ? `${quantity} × ${name}`
-                    : name;
-                })
-                .join(" · ")
-            : "";
-
-        items.textContent =
-          itemNames ||
-          "No item details";
-
-        card.appendChild(items);
+        const selected = () => selection.filter(line => line.valid && line.checkbox.checked &&
+          (isCompleted || line.remaining > 0)).map(line => ({
+            index: line.index, quantity: isCompleted ? line.ordered : Number(line.qtyInput?.value ?? line.remaining),
+            expectedQuantity: line.ordered, expectedShippedQuantity: line.shipped,
+          }));
+        const selectionValid = () => {
+          const chosen = selected();
+          return chosen.length > 0 && selection.every(line => line.valid) && chosen.every(item =>
+            Number.isSafeInteger(item.quantity) && item.quantity > 0 &&
+            item.quantity <= (isCompleted ? item.expectedQuantity : item.expectedQuantity - item.expectedShippedQuantity));
+        };
+        const documentsFor = (items, customerCopy, shipmentOnly = true) => {
+          printOrderDocument({ ...order, shipmentOnly, items: items.map(({ index, quantity }) => ({
+            ...lines[index], quantity,
+          })) }, customerCopy);
+        };
 
         const packingActions = document.createElement("div");
         packingActions.className = "admin-actions";
+        const selectionButtons = [];
+        let selectAllButton = null;
+        const refreshSelection = () => {
+          for (const line of selection) if (line.qtyInput) line.qtyInput.disabled = !line.checkbox.checked;
+          for (const button of selectionButtons) button.disabled = !selectionValid();
+          if (selectAllButton) {
+            const available = selection.filter(line => !line.checkbox.disabled);
+            selectAllButton.textContent = available.every(line => line.checkbox.checked) ? "Clear selection" : "Select all remaining";
+          }
+        };
+        if (!isCompleted && selection.some(line => line.remaining > 0)) {
+          const all = document.createElement("button");
+          selectAllButton = all;
+          all.type = "button";
+          all.className = "button";
+          all.textContent = "Select all remaining";
+          all.addEventListener("click", () => {
+            const available = selection.filter(line => !line.checkbox.disabled);
+            const selectAll = !available.every(line => line.checkbox.checked);
+            for (const line of available) {
+              line.checkbox.checked = selectAll;
+              if (selectAll && line.qtyInput) line.qtyInput.value = String(line.remaining);
+            }
+            all.textContent = selectAll ? "Clear selection" : "Select all remaining";
+            refreshSelection();
+          });
+          card.appendChild(all);
+        }
         for (const [label, customerCopy] of [
           ["Print Packing Worksheet", false],
           ["Print Customer Packing Slip", true]
@@ -2860,100 +2938,102 @@ const orderDate =
           const button = document.createElement("button");
           button.type = "button";
           button.className = "button";
-          button.textContent = label;
-          button.addEventListener("click", () => printOrderDocument(order, customerCopy));
+          button.textContent = isCompleted ? label + " (full order)" : label;
+          button.addEventListener("click", () => {
+            if (selectionValid()) documentsFor(selected(), customerCopy, !isCompleted);
+          });
+          selectionButtons.push(button);
           packingActions.appendChild(button);
         }
-        const recipient=orderLabelRecipient(order);
+        const recipient = orderLabelRecipient(order);
         const useAddress = document.createElement("button");
         useAddress.type = "button";
         useAddress.className = "button";
         useAddress.textContent = "Use Address in Shipping Tools";
-        useAddress.addEventListener("click", () => window.gscUseLabelAddress(recipient.name, recipient.address));
+        useAddress.addEventListener("click", () => {
+          if (selectionValid()) window.gscUseLabelAddress(recipient.name, recipient.address);
+        });
+        selectionButtons.push(useAddress);
         packingActions.appendChild(useAddress);
         card.appendChild(packingActions);
 
-if (order.status !== "shipped") {
-  const shippedButton =
-    document.createElement("button");
+        if (!isCompleted) {
+          const shippedButton = document.createElement("button");
+          shippedButton.type = "button";
+          shippedButton.className = "button button-primary";
+          shippedButton.textContent = "Mark Selected Shipped";
+          selectionButtons.push(shippedButton);
+          shippedButton.addEventListener("click", async () => {
+            if (!selectionValid()) return;
+            const items = selected();
+            const count = items.reduce((sum, item) => sum + item.quantity, 0);
+            if (!confirm(`Mark ${count} selected piece${count === 1 ? "" : "s"} as shipped? Unselected pieces will remain open.`)) return;
+            for (const button of card.querySelectorAll("button")) button.disabled = true;
+            for (const input of card.querySelectorAll("input")) input.disabled = true;
+            shippedButton.textContent = "Updating...";
+            try {
+              const response = await fetch(`/api/admin/orders/${encodeURIComponent(order.orderId)}/status`, {
+                method: "PATCH", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status: "shipped", items }),
+              });
+              const data = await response.json();
+              if (!response.ok || !data.order) throw new Error(data.error || "Unable to confirm shipment.");
+              const updated = data.order;
+              Object.assign(order, updated);
+              card.remove();
+              renderOrder(order, updated.status === "shipped" ? completedList : openList);
+              updateOrderCounts();
+              if (updated.status === "shipped") {
+                selectOrderFilter(true);
+                completedFilter.focus();
+                manageOrdersStatus.textContent += " Order marked as shipped.";
+              } else {
+                selectOrderFilter(false);
+                manageOrdersStatus.textContent += " Selected items shipped; remaining items are still open.";
+              }
+            } catch (error) {
+              // An ambiguous network or write failure must not allow a second shipment
+              // until the authoritative order state has been read again.
+              shippedButton.textContent = "Reload Orders to Continue";
+              manageOrdersStatus.textContent = (error.message || "Unable to confirm shipment.") + " Click Load Orders to verify the saved status.";
+            }
+          });
+          card.appendChild(shippedButton);
+        }
+        for (const line of selection) {
+          line.checkbox.addEventListener("change", refreshSelection);
+          line.qtyInput?.addEventListener("input", refreshSelection);
+        }
+        refreshSelection();
 
-  shippedButton.type =
-    "button";
-
-  shippedButton.className =
-    "button button-primary";
-
-  shippedButton.textContent =
-    "Mark Shipped";
-
-  shippedButton.addEventListener(
-  "click",
-  async () => {
-    shippedButton.disabled = true;
-    shippedButton.textContent =
-      "Updating...";
-
-    try {
-      const response =
-        await fetch(
-          `/api/admin/orders/${encodeURIComponent(order.orderId)}/status`,
-          {
-            method: "PATCH",
-
-            headers: {
-              "Content-Type":
-                "application/json"
-            },
-
-            body: JSON.stringify({
-              status: "shipped"
-            })
+        // Keep previously shipped parcels separately printable, including after completion.
+        if (Array.isArray(order.fulfillmentShipments) && order.fulfillmentShipments.length) {
+          const history = document.createElement("details");
+          const heading = document.createElement("summary");
+          heading.textContent = `Shipment history (${order.fulfillmentShipments.length})`;
+          history.appendChild(heading);
+          for (const batch of order.fulfillmentShipments) {
+            const items = Array.isArray(batch.items) ? batch.items.filter(item =>
+              Number.isSafeInteger(item.index) && lines[item.index] && Number.isSafeInteger(item.quantity) && item.quantity > 0) : [];
+            if (!items.length) continue;
+            const entry = document.createElement("div");
+            entry.className = "admin-actions";
+            const description = document.createElement("p");
+            description.textContent = `${new Date(batch.shippedAt).toLocaleDateString()} · ${items.map(item => item.quantity + " × " + (lines[item.index].name || "Item")).join(" · ")}`;
+            history.appendChild(description);
+            for (const [label, customerCopy] of [["Reprint worksheet", false], ["Reprint packing slip", true]]) {
+              const button = document.createElement("button");
+              button.type = "button";
+              button.className = "button";
+              button.textContent = label;
+              button.addEventListener("click", () => documentsFor(items, customerCopy));
+              entry.appendChild(button);
+            }
+            history.appendChild(entry);
           }
-        );
+          card.appendChild(history);
+        }
 
-      const data =
-        await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.error ||
-          "Unable to update order."
-        );
-      }
-
-order.status =
-  "shipped";
-
-details.textContent =
-  `${orderDate} · ${order.orderId || "No order ID"} · $${total.toFixed(2)} total · $${shipping.toFixed(2)} shipping · shipped`;
-
-shippedButton.textContent =
-  "Shipped";
-
-completedList.prepend(card);
-shippedButton.remove();
-updateOrderCounts();
-selectOrderFilter(true);
-completedFilter.focus();
-manageOrdersStatus.textContent += " Order marked as shipped.";
-
-    } catch (error) {
-      shippedButton.disabled = false;
-      shippedButton.textContent =
-        "Mark Shipped";
-
-      manageOrdersStatus.textContent =
-        error.message ||
-        "Unable to update order.";
-    }
-  }
-);
-  
-  card.appendChild(
-    shippedButton
-  );
-}
-              
         container.appendChild(card);
       };
       openOrders.forEach(order=>renderOrder(order,openList));
