@@ -1944,6 +1944,34 @@
       "etsyListed": true,
       "stripeProductId": "prod_VoE7usQXgqO0Tj",
       "stripePriceId": "price_1UmbfiDTEEQD8p6Zs48cj1KG"
+    },
+    {
+      "id": "round-white-speckled-mugs",
+      "name": "Rounded White Speckled Mugs",
+      "slug": "round-white-speckled-mugs",
+      "description": "Rounded shape white mugs with speckled clay body.  2 x $25.00 ea",
+      "price": 50,
+      "currency": "USD",
+      "inventory": 0,
+      "fulfillmentStatus": "pending",
+      "collection": "Kitchen",
+      "sortOrder": 10,
+      "colors": [],
+      "dishwasherSafe": true,
+      "microwaveSafe": true,
+      "tags": [],
+      "readyToShip": false,
+      "leadTime": "",
+      "shipping": {
+        "type": "flat-rate",
+        "price": 16
+      },
+      "images": [],
+      "featured": false,
+      "published": true,
+      "etsyListed": false,
+      "stripeProductId": "prod_VpVG9MtBFGB702",
+      "stripePriceId": "price_1UnqGDDTEEQD8p6ZhBPNW7Vp"
     }
   ]
 }
