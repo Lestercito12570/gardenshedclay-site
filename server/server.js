@@ -3000,6 +3000,103 @@ products.push(product);
   }
 );
 /*
+ * Protected manual listing photo upload. The raw parser is route-scoped so
+ * ordinary checkout JSON requests retain their existing body-size limit.
+ */
+const MANUAL_IMAGE_TYPES = {
+  "image/jpeg": { extension: "jpg", matches: (bytes) =>
+    bytes.length >= 4 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff },
+  "image/png": { extension: "png", matches: (bytes) =>
+    bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) },
+  "image/webp": { extension: "webp", matches: (bytes) =>
+    bytes.length >= 12 && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP" }
+};
+const manualImageBody = express.raw({
+  type: Object.keys(MANUAL_IMAGE_TYPES),
+  limit: "10mb"
+});
+
+app.post(
+  "/api/admin/upload-product-image",
+  requireAdmin,
+  (req, res, next) => {
+    if (!Object.keys(MANUAL_IMAGE_TYPES).some(type => req.is(type))) {
+      return res.status(415).json({ error: "Choose a JPEG, PNG, or WebP photo." });
+    }
+    manualImageBody(req, res, error => {
+      if (error) {
+        return res.status(error.status === 413 ? 413 : 400).json({
+          error: error.status === 413 ? "The photo exceeds the 10 MB limit." : "Unable to read the photo."
+        });
+      }
+      next();
+    });
+  },
+  async (req, res) => {
+    try {
+      const githubToken = process.env.GITHUB_TOKEN;
+      if (!githubToken) {
+        return res.status(500).json({ error: "GitHub image uploading is not configured." });
+      }
+      const slug = typeof req.query.slug === "string"
+        ? req.query.slug.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 100)
+        : "";
+      if (!slug) {
+        return res.status(400).json({ error: "Enter a product name or slug before uploading a photo." });
+      }
+      const type = Object.keys(MANUAL_IMAGE_TYPES).find(type => req.is(type));
+      const format = MANUAL_IMAGE_TYPES[type];
+      const bytes = req.body;
+      if (!format || !Buffer.isBuffer(bytes) || !format.matches(bytes)) {
+        return res.status(400).json({ error: "The file does not match its photo format." });
+      }
+
+      // Content-based paths avoid overwriting existing listing images and
+      // allow safely retrying an identical upload.
+      const digest = crypto.createHash("sha256").update(bytes).digest("hex");
+      const repositoryPath = `product-images/${slug}-${digest}.${format.extension}`;
+      const githubUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${repositoryPath}`;
+      const headers = {
+        Accept: "application/vnd.github+json",
+        Authorization: `Bearer ${githubToken}`,
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "garden-shed-clay-admin"
+      };
+      const response = await fetch(githubUrl, {
+        method: "PUT",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: `Upload product photo: ${slug}`,
+          content: bytes.toString("base64"),
+          branch: GITHUB_BRANCH
+        })
+      });
+      if (!response.ok) {
+        // A retry may find the exact same file already committed. Confirm
+        // its Git blob SHA rather than treating arbitrary conflicts as success.
+        if (response.status === 409 || response.status === 422) {
+          const existing = await fetch(`${githubUrl}?ref=${GITHUB_BRANCH}`, { headers });
+          if (existing.ok) {
+            const data = await existing.json();
+            const expectedSha = crypto.createHash("sha1")
+              .update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
+            if (data.sha === expectedSha) {
+              return res.json({ success: true, path: repositoryPath });
+            }
+          }
+        }
+        console.error("Manual product image upload failed:", response.status);
+        return res.status(502).json({ error: "Unable to save the photo to GitHub. Please retry." });
+      }
+      return res.status(201).json({ success: true, path: repositoryPath });
+    } catch (error) {
+      console.error("Manual product image upload failed:", error);
+      return res.status(500).json({ error: "Unable to upload the photo. Please retry." });
+    }
+  }
+);
+
+/*
  * Protected product image import
  *
  * Downloads one remote product image and
