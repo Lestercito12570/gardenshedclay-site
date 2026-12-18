@@ -1,3 +1,4 @@
+import { applyShipment } from "./order-fulfillment.js";
 import { registerCustomerTools } from "./customer-tools.js";
 import { registerAvery5815Pdf } from "./avery-5815-pdf.js";
 import express from "express";
@@ -1733,196 +1734,59 @@ app.patch(
   "/api/admin/orders/:orderId/status",
   requireAdmin,
   async (req, res) => {
-    const orderId =
-      String(
-        req.params.orderId || ""
-      ).trim();
-
-    const status =
-      String(
-        req.body?.status || ""
-      ).trim();
-
-    if (!orderId) {
-      return res.status(400).json({
-        error:
-          "Order ID is required."
-      });
+    const orderId = String(req.params.orderId || "").trim();
+    if (!orderId || req.body?.status !== "shipped" || !Array.isArray(req.body?.items) || !req.body.items.length) {
+      return res.status(400).json({ error: "Reload orders and select the items to ship." });
     }
-
-    if (
-      ![
-        "pending-shipment",
-        "shipped"
-      ].includes(status)
-    ) {
-      return res.status(400).json({
-        error:
-          "Unsupported order status."
-      });
-    }
-
-    const githubToken =
-      process.env.GITHUB_TOKEN;
-
-    if (!githubToken) {
-      return res.status(500).json({
-        error:
-          "GitHub order access is not configured."
-      });
-    }
-
-    const githubFileUrl =
-      `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${ORDERS_FILE_PATH}?ref=${GITHUB_BRANCH}`;
-
-    const response =
-      await fetch(
-        githubFileUrl,
-        {
-          headers: {
-            Accept:
-              "application/vnd.github+json",
-
-            Authorization:
-              `Bearer ${githubToken}`,
-
-            "X-GitHub-Api-Version":
-              "2022-11-28",
-
-            "User-Agent":
-              "garden-shed-clay-admin"
-          }
+    const githubToken = process.env.GITHUB_TOKEN;
+    if (!githubToken) return res.status(500).json({ error: "GitHub order access is not configured." });
+    const url = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${ORDERS_FILE_PATH}`;
+    const headers = {
+      Accept: "application/vnd.github+json",
+      Authorization: `Bearer ${githubToken}`,
+      "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": "garden-shed-clay-admin",
+    };
+    try {
+      const read = await fetch(url + "?ref=" + GITHUB_BRANCH, { headers });
+      if (!read.ok) return res.status(502).json({ error: "Unable to read the order database." });
+      const file = await read.json();
+      const orderData = JSON.parse(Buffer.from(file.content, "base64").toString("utf8"));
+      const orders = Array.isArray(orderData) ? orderData : orderData.orders;
+      if (!Array.isArray(orders)) return res.status(500).json({ error: "The order database has an unsupported structure." });
+      const index = orders.findIndex(order => order?.orderId === orderId);
+      if (index < 0) return res.status(404).json({ error: "Order not found." });
+      let order;
+      try {
+        order = applyShipment(orders[index], req.body.items, {
+          id: crypto.randomUUID(), shippedAt: new Date().toISOString(),
+        });
+      } catch (error) {
+        if (error.status === 400 || error.status === 409) {
+          return res.status(error.status).json({ error: error.message });
         }
-      );
-
-    if (!response.ok) {
-      return res.status(502).json({
-        error:
-          "Unable to read the order database."
+        throw error;
+      }
+      orders[index] = order;
+      const write = await fetch(url, {
+        method: "PUT",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: "Record Garden Shed Clay item shipment",
+          content: Buffer.from(JSON.stringify(orderData, null, 2) + "\n").toString("base64"),
+          sha: file.sha,
+          branch: GITHUB_BRANCH,
+        }),
       });
+      if ([409, 422].includes(write.status)) {
+        return res.status(409).json({ error: "Orders changed while saving. Reload and verify shipment status before trying again." });
+      }
+      if (!write.ok) return res.status(502).json({ error: "Unable to save shipment. Reload orders before trying again." });
+      return res.json({ success: true, order });
+    } catch (error) {
+      console.error("Unable to record item shipment:", error);
+      return res.status(500).json({ error: "Unable to confirm shipment. Reload orders before trying again." });
     }
-
-    const fileData =
-      await response.json();
-
-    const decodedContent =
-      Buffer
-        .from(
-          fileData.content,
-          "base64"
-        )
-        .toString("utf8");
-
-    const orderData =
-      JSON.parse(
-        decodedContent
-      );
-
-    const orders =
-      Array.isArray(orderData)
-        ? orderData
-        : orderData.orders;
-
-    if (!Array.isArray(orders)) {
-      return res.status(500).json({
-        error:
-          "The order database has an unsupported structure."
-      });
-    }
-
-    const order =
-      orders.find(
-        (item) =>
-          item &&
-          item.orderId === orderId
-      );
-
-    if (!order) {
-      return res.status(404).json({
-        error:
-          "Order not found."
-      });
-    }
-
-    order.status =
-      status;
-
-    const updatedOrders =
-      JSON.stringify(
-        orderData,
-        null,
-        2
-      ) + "\n";
-
-    const encodedOrders =
-      Buffer
-        .from(
-          updatedOrders,
-          "utf8"
-        )
-        .toString("base64");
-
-    const ordersWriteUrl =
-      `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${ORDERS_FILE_PATH}`;
-
-    const writeResponse =
-      await fetch(
-        ordersWriteUrl,
-        {
-          method: "PUT",
-
-          headers: {
-            Accept:
-              "application/vnd.github+json",
-
-            Authorization:
-              `Bearer ${githubToken}`,
-
-            "X-GitHub-Api-Version":
-              "2022-11-28",
-
-            "Content-Type":
-              "application/json",
-
-            "User-Agent":
-              "garden-shed-clay-admin"
-          },
-
-          body: JSON.stringify({
-            message:
-              `Update Garden Shed Clay order ${orderId} to ${status}`,
-
-            content:
-              encodedOrders,
-
-            sha:
-              fileData.sha,
-
-            branch:
-              GITHUB_BRANCH
-          })
-        }
-      );
-
-    if (!writeResponse.ok) {
-      const writeError =
-        await writeResponse.text();
-
-      console.error(
-        "Unable to update order:",
-        writeError
-      );
-      
-      return res.status(502).json({
-        error:
-          "Unable to update the order."
-      });
-    }
-
-    return res.json({
-      success: true,
-      order
-    });
   }
 );
 
