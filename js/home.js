@@ -60,7 +60,16 @@
     return FALLBACK_IMAGE;
   }
 
+  function commissionIsPrepaid(product) {
+    return product.commissionPrepaid === true ||
+      (Array.isArray(product.inventoryAppliedCheckoutSessions) &&
+        product.inventoryAppliedCheckoutSessions.length > 0);
+  }
+
   function getAvailability(product) {
+    if (product.fulfillmentStatus === "pending") {
+      return commissionIsPrepaid(product) ? "Commission prepaid" : "Special commission — prepayment required";
+    }
     const inventory = Number(product.inventory ?? 0);
 
     if (inventory <= 0) {
