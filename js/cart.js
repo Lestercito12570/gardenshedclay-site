@@ -136,6 +136,12 @@ let appliedFreeShippingCode =
     }
   }
 
+  function commissionIsPrepaid(product) {
+    return product.commissionPrepaid === true ||
+      (Array.isArray(product.inventoryAppliedCheckoutSessions) &&
+        product.inventoryAppliedCheckoutSessions.length > 0);
+  }
+
   function findCatalogProduct(item) {
     return catalogProducts.find(
       (product) => {
@@ -392,6 +398,10 @@ async function applyFreeShippingCode() {
 
     increaseButton.textContent =
       "+";
+    const catalogProduct = findCatalogProduct(item);
+    if (catalogProduct?.fulfillmentStatus === "pending") {
+      increaseButton.disabled = true;
+    }
 
     increaseButton.setAttribute(
       "aria-label",
@@ -437,6 +447,18 @@ async function applyFreeShippingCode() {
 
     if (!product) {
       return null;
+    }
+
+    if (product.fulfillmentStatus === "pending") {
+      const notice = document.createElement("div");
+      notice.className = "cart-made-to-order";
+      const message = document.createElement("p");
+      message.className = "cart-made-to-order-status";
+      message.textContent = commissionIsPrepaid(product)
+        ? "This commission has already been prepaid and cannot be purchased again."
+        : "Special commission — full prepayment before production. One payment per listing.";
+      notice.appendChild(message);
+      return notice;
     }
 
     const inventory =
@@ -712,6 +734,9 @@ async function applyFreeShippingCode() {
     if (!item) {
       return;
     }
+
+    const product = findCatalogProduct(item);
+    if (change > 0 && product?.fulfillmentStatus === "pending") return;
 
     item.quantity =
       Number(

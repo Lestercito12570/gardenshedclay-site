@@ -464,7 +464,7 @@
     <option value="pending-shipment">Sold / Pending Shipment</option>
     <option value="shipped">Shipped</option>
   </select>
-  <p class="admin-note">Pending is for tracking special requests and commissions; it does not change Stripe payment or inventory requirements.</p>
+  <p class="admin-note">Pending allows one full Stripe commission prepayment, even with zero finished inventory. After payment, it remains Pending until you update fulfillment.</p>
 </div>
 
     <div class="form-group">
@@ -2035,7 +2035,8 @@ loadProductsButton.addEventListener(
 
 const fulfillmentLabel =
   product.fulfillmentStatus === "pending"
-    ? "PENDING (SPECIAL REQUEST / COMMISSION)"
+    ? (product.commissionPrepaid === true || (Array.isArray(product.inventoryAppliedCheckoutSessions) && product.inventoryAppliedCheckoutSessions.length > 0)
+      ? "PENDING — PREPAID" : "PENDING — AWAITING PREPAYMENT")
     : product.fulfillmentStatus === "pending-shipment"
       ? "SOLD / PENDING SHIPMENT"
       : product.fulfillmentStatus === "shipped"
@@ -2130,7 +2131,8 @@ const fulfillmentLabel =
 
 const updatedFulfillmentLabel =
   product.fulfillmentStatus === "pending"
-    ? "PENDING (SPECIAL REQUEST / COMMISSION)"
+    ? (product.commissionPrepaid === true || (Array.isArray(product.inventoryAppliedCheckoutSessions) && product.inventoryAppliedCheckoutSessions.length > 0)
+      ? "PENDING — PREPAID" : "PENDING — AWAITING PREPAYMENT")
     : product.fulfillmentStatus === "pending-shipment"
       ? "SOLD / PENDING SHIPMENT"
       : product.fulfillmentStatus === "shipped"
