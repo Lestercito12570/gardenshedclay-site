@@ -1947,7 +1947,7 @@
     },
     {
       "id": "round-white-speckled-mugs",
-      "name": "Special Request for Rachel",
+      "name": "Special Commission for Rachel",
       "slug": "round-white-speckled-mugs",
       "description": "Rounded shape white mugs with speckled clay body.  2 x $25.00 ea",
       "price": 50,
@@ -1966,7 +1966,9 @@
         "type": "flat-rate",
         "price": 16
       },
-      "images": [],
+      "images": [
+        "product-images/round-white-speckled-mugs-dc59f2f82c28f086889b8be41a21fd49f6a1a57ec5254472af1883d97640a1b0.jpg"
+      ],
       "featured": false,
       "published": true,
       "etsyListed": false,
