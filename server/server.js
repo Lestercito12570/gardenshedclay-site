@@ -32,6 +32,18 @@ const PRODUCTS_FILE_PATH = "products.json";
 const CUSTOMERS_FILE_PATH = "customers.json";
 const ORDERS_FILE_PATH = "orders.json";
 
+// A custom commission is one agreed listing price, not ready-to-ship stock.
+// Historical recorded checkout sessions also close a pending commission
+// (including commissions paid before this feature was introduced).
+function commissionIsPrepaid(product) {
+  return product.commissionPrepaid === true ||
+    (Array.isArray(product.inventoryAppliedCheckoutSessions) &&
+      product.inventoryAppliedCheckoutSessions.length > 0);
+}
+function isPendingCommission(product) {
+  return product.fulfillmentStatus === "pending";
+}
+
 app.use(cors());
 
 function safeCompare(valueA, valueB) {
@@ -638,6 +650,9 @@ if (
                 quantities.set(item.stripePriceId,
                   (quantities.get(item.stripePriceId) || 0) + item.quantity);
               }
+              const prepaidCommissionPrices = new Set(
+                (session.metadata?.commissionPrepayPriceIds || "").split(",").filter(Boolean)
+              );
               let changed = false;
               for (const [priceId, quantity] of quantities) {
                 const product = products.find(p => p && p.stripePriceId === priceId);
@@ -645,6 +660,21 @@ if (
                 const applied = Array.isArray(product.inventoryAppliedCheckoutSessions)
                   ? product.inventoryAppliedCheckoutSessions : [];
                 if (applied.includes(session.id)) continue;
+                // Only verified, paid Stripe sessions can mark commissions prepaid.
+                // The price IDs in Stripe metadata were set by the server at checkout.
+                // Legacy sessions lack that field; preserve their pending commission
+                // tracking as well. Never deduct finished stock for a commission.
+                const isCommissionPayment = prepaidCommissionPrices.has(priceId) ||
+                  (session.metadata?.commissionPrepayPriceIds === undefined && isPendingCommission(product));
+                if (isCommissionPayment) {
+                  if (quantity !== 1 || commissionIsPrepaid(product)) {
+                    throw new Error(`Paid commission requires manual reconciliation for ${product.id} (duplicate or invalid quantity)`);
+                  }
+                  product.commissionPrepaid = true;
+                  product.inventoryAppliedCheckoutSessions = [...applied, session.id];
+                  changed = true;
+                  continue;
+                }
                 if (!Number.isSafeInteger(product.inventory) || product.inventory < quantity) {
                   // Do not silently clamp stock or fabricate inventory. Escalate
                   // this paid order for manual fulfillment reconciliation.
@@ -3610,6 +3640,8 @@ if (
        * authoritative catalog records.
        */
       const lineItems = [];
+      const commissionPrepayPriceIds = [];
+      const requestedQuantities = new Map();
 
       let merchandiseSubtotalCents =
         0;
@@ -3694,14 +3726,32 @@ if (
   });
 }
         
+        const totalQuantity = (requestedQuantities.get(catalogProduct.stripePriceId) || 0) + quantity;
+        requestedQuantities.set(catalogProduct.stripePriceId, totalQuantity);
+        const isCommission = isPendingCommission(catalogProduct);
+        if (isCommission) {
+          if (catalogProduct.published !== true || commissionIsPrepaid(catalogProduct)) {
+            return res.status(409).json({
+              code: "COMMISSION_UNAVAILABLE",
+              error: `${catalogProduct.name} is no longer available for commission prepayment.`
+            });
+          }
+          if (totalQuantity !== 1) {
+            return res.status(409).json({
+              code: "COMMISSION_QUANTITY",
+              error: `Only one prepayment is permitted for ${catalogProduct.name}. Please set its cart quantity to 1.`
+            });
+          }
+          commissionPrepayPriceIds.push(catalogProduct.stripePriceId);
+        }
         const availableStock = Number(catalogProduct.inventory);
-        if (!Number.isSafeInteger(availableStock) || availableStock < quantity) {
+        if (!isCommission && (!Number.isSafeInteger(availableStock) || availableStock < totalQuantity)) {
           return res.status(409).json({
             code: "INSUFFICIENT_STOCK",
             error: `${catalogProduct.name} has only ${Math.max(0, availableStock || 0)} ready to ship.`,
             stripePriceId: catalogProduct.stripePriceId,
             productName: catalogProduct.name,
-            requestedQuantity: quantity,
+            requestedQuantity: totalQuantity,
             availableQuantity: Number.isSafeInteger(availableStock)
               ? Math.max(0, availableStock) : 0
           });
@@ -3900,6 +3950,10 @@ const shippingDisplayName =
       /*
        * Create Live Stripe Checkout Session.
        */
+      const commissionMetadata = commissionPrepayPriceIds.join(",") || "none";
+      if (commissionMetadata.length > 500) {
+        return res.status(400).json({ error: "Too many commissions in one checkout. Please order fewer commissions at once." });
+      }
       const session =
         await liveStripe
           .checkout
@@ -3947,6 +4001,7 @@ const shippingDisplayName =
             ],
 
 metadata: {
+  commissionPrepayPriceIds: commissionMetadata,
   merchandiseSubtotalCents:
     String(
       merchandiseSubtotalCents
