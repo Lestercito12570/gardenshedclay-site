@@ -460,9 +460,11 @@
     name="fulfillment-status"
   >
     <option value="available">Available</option>
+    <option value="pending">Pending (Special Request / Commission)</option>
     <option value="pending-shipment">Sold / Pending Shipment</option>
     <option value="shipped">Shipped</option>
   </select>
+  <p class="admin-note">Pending is for tracking special requests and commissions; it does not change Stripe payment or inventory requirements.</p>
 </div>
 
     <div class="form-group">
@@ -1929,11 +1931,13 @@ loadProductsButton.addEventListener(
           document.createElement("p");
 
 const fulfillmentLabel =
-  product.fulfillmentStatus === "pending-shipment"
-    ? "SOLD / PENDING SHIPMENT"
-    : product.fulfillmentStatus === "shipped"
-      ? "SHIPPED"
-      : "AVAILABLE";
+  product.fulfillmentStatus === "pending"
+    ? "PENDING (SPECIAL REQUEST / COMMISSION)"
+    : product.fulfillmentStatus === "pending-shipment"
+      ? "SOLD / PENDING SHIPMENT"
+      : product.fulfillmentStatus === "shipped"
+        ? "SHIPPED"
+        : "AVAILABLE";
 
         
         details.textContent =
@@ -2022,11 +2026,13 @@ const fulfillmentLabel =
                 `$${Number(product.price || 0).toFixed(2)} · Inventory ${product.inventory ?? 0} · ${product.collection || "No collection"} · ${product.published ? "Published" : "Unpublished"}`;
 
 const updatedFulfillmentLabel =
-  product.fulfillmentStatus === "pending-shipment"
-    ? "SOLD / PENDING SHIPMENT"
-    : product.fulfillmentStatus === "shipped"
-      ? "SHIPPED"
-      : "AVAILABLE";
+  product.fulfillmentStatus === "pending"
+    ? "PENDING (SPECIAL REQUEST / COMMISSION)"
+    : product.fulfillmentStatus === "pending-shipment"
+      ? "SOLD / PENDING SHIPMENT"
+      : product.fulfillmentStatus === "shipped"
+        ? "SHIPPED"
+        : "AVAILABLE";
 
               details.textContent =
   `$${Number(product.price || 0).toFixed(2)} · Inventory ${product.inventory ?? 0} · ${updatedFulfillmentLabel} · ${product.collection || "No collection"} · ${product.published ? "Published" : "Unpublished"}`;
@@ -3342,8 +3348,10 @@ const originalPrice =
                 },
 
                 body: JSON.stringify({
-                  product:
-                    currentProduct
+                  product: {
+                    ...currentProduct,
+                    fulfillmentStatus: document.getElementById("fulfillment-status").value
+                  }
                 })
               }
             );
