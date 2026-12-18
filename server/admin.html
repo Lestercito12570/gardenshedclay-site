@@ -536,6 +536,12 @@
           <label class="form-label" for="images">
             Images
           </label>
+          <div class="admin-actions" style="margin:0 0 10px">
+            <input id="manual-image-files" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-label="Choose product photos">
+            <button id="manual-image-upload" type="button" class="button">Upload Photos</button>
+          </div>
+          <p class="admin-note">JPEG, PNG or WebP, up to 10 MB each. Photos are saved to the public website's image folder; use only images suitable for public display.</p>
+          <p id="manual-image-status" class="admin-status" role="status" aria-live="polite"></p>
           <textarea
             class="form-textarea"
             id="images"
@@ -1126,6 +1132,93 @@ const orderList =
 
 const imagePrimarySelector =
   document.getElementById("image-primary-selector");
+const manualImageFiles = document.getElementById("manual-image-files");
+const manualImageUpload = document.getElementById("manual-image-upload");
+const manualImageStatus = document.getElementById("manual-image-status");
+const uploadedPhotoPreviews = new Map();
+let imageUploadInProgress = false;
+
+function imageUploadBlocksListingAction() {
+  if (!imageUploadInProgress) return false;
+  setStatus("Please wait for the photo upload to finish.", "error");
+  return true;
+}
+
+function resetManualPhotoSelection() {
+  for (const url of uploadedPhotoPreviews.values()) URL.revokeObjectURL(url);
+  uploadedPhotoPreviews.clear();
+  manualImageFiles.value = "";
+  manualImageStatus.textContent = "";
+}
+
+imagesInput.addEventListener("change", renderPrimaryImageSelector);
+
+manualImageUpload.addEventListener("click", async () => {
+  if (imageUploadInProgress) return;
+  const nameField = document.getElementById("name");
+  const slugField = document.getElementById("slug");
+  const slug = makeSlug(slugField.value.trim() || nameField.value.trim());
+  const files = Array.from(manualImageFiles.files || []);
+
+  if (!slug) {
+    manualImageStatus.textContent = "Enter the product name or slug first.";
+    return;
+  }
+  if (!files.length) {
+    manualImageStatus.textContent = "Choose one or more photos to upload.";
+    return;
+  }
+  const allowed = ["image/jpeg", "image/png", "image/webp"];
+  const invalid = files.find(file => !allowed.includes(file.type) || !file.size || file.size > 10 * 1024 * 1024);
+  if (invalid) {
+    manualImageStatus.textContent = `${invalid.name}: choose a non-empty JPEG, PNG or WebP no larger than 10 MB.`;
+    return;
+  }
+
+  imageUploadInProgress = true;
+  manualImageUpload.disabled = true;
+  manualImageFiles.disabled = true;
+  // Prevent changing the destination listing while an upload is running.
+  const oldNameReadOnly = nameField.readOnly;
+  const oldSlugReadOnly = slugField.readOnly;
+  nameField.readOnly = true;
+  slugField.readOnly = true;
+  let completed = 0;
+
+  try {
+    for (const file of files) {
+      manualImageStatus.textContent = `Uploading photo ${completed + 1} of ${files.length}: ${file.name}…`;
+      const response = await fetch(`/api/admin/upload-product-image?slug=${encodeURIComponent(slug)}`, {
+        method: "POST",
+        headers: { "Content-Type": file.type },
+        body: file
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.path) {
+        throw new Error(data.error || (response.status === 413 ? "The photo is too large." : "Unable to upload the photo."));
+      }
+      const existingImages = splitLineList(imagesInput.value);
+      if (!existingImages.includes(data.path)) existingImages.push(data.path);
+      imagesInput.value = existingImages.join("\n");
+      const previousPreview = uploadedPhotoPreviews.get(data.path);
+      if (previousPreview) URL.revokeObjectURL(previousPreview);
+      uploadedPhotoPreviews.set(data.path, URL.createObjectURL(file));
+      completed++;
+      renderPrimaryImageSelector();
+    }
+    manualImageStatus.textContent = `${completed} photo${completed === 1 ? "" : "s"} uploaded. Publish or save the listing to attach them.`;
+    manualImageFiles.value = "";
+  } catch (error) {
+    manualImageStatus.textContent = `${completed} of ${files.length} uploaded. ${error.message} Successfully uploaded photos are retained; choose the remaining photos to retry.`;
+    manualImageFiles.value = "";
+  } finally {
+    imageUploadInProgress = false;
+    manualImageUpload.disabled = false;
+    manualImageFiles.disabled = false;
+    nameField.readOnly = oldNameReadOnly;
+    slugField.readOnly = oldSlugReadOnly;
+  }
+});
     
     let currentProduct = null;
     let originalProduct = null;
@@ -1159,10 +1252,17 @@ function renderPrimaryImageSelector() {
     const image =
       document.createElement("img");
 
-image.src =
-  imagePath.startsWith("http")
+image.src = uploadedPhotoPreviews.get(imagePath) ||
+  (imagePath.startsWith("http")
     ? imagePath
-    : `https://gardenshedclay.com/${imagePath}`;
+    : `https://gardenshedclay.com/${imagePath.replace(/^\/+/, "")}`);
+
+// Newly committed photos may not have reached the public site deployment yet.
+if (/^product-images\/[a-zA-Z0-9._-]+$/.test(imagePath) && !uploadedPhotoPreviews.has(imagePath)) {
+  image.addEventListener("error", () => {
+    image.src = `https://raw.githubusercontent.com/Lestercito12570/gardenshedclay-site/main/${imagePath}`;
+  }, { once: true });
+}
     
     image.alt =
       `Product image ${index + 1}`;
@@ -1719,6 +1819,7 @@ useListingButton.style.marginTop =
 useListingButton.addEventListener(
   "click",
   () => {
+    if (imageUploadBlocksListingAction()) return;
     const importedImages =
       JSON.parse(
         card.dataset.importedImages || "[]"
@@ -1778,8 +1879,10 @@ document.getElementById("published").checked =
     document.getElementById("tags").value =
       tags;
 
+    resetManualPhotoSelection();
     document.getElementById("images").value =
       importedImages.join("\n");
+    renderPrimaryImageSelector();
 
 document.getElementById("etsy-listed").checked =
   true;
@@ -2092,6 +2195,7 @@ const updatedFulfillmentLabel =
         editButton.addEventListener(
           "click",
           () => {
+    if (imageUploadBlocksListingAction()) return;
             document.getElementById("name").value =
               product.name || "";
 
@@ -2126,6 +2230,7 @@ document.getElementById("fulfillment-status").value =
                 ? product.tags.join(", ")
                 : "";
 
+            resetManualPhotoSelection();
             document.getElementById("images").value =
               Array.isArray(product.images)
                 ? product.images.join("\n")
@@ -2901,6 +3006,7 @@ customerSearch.addEventListener(
 previewButton.addEventListener(    
       "click",
       () => {
+    if (imageUploadBlocksListingAction()) return;
         if (!form.reportValidity()) {
           return;
         }
@@ -2928,6 +3034,7 @@ previewButton.addEventListener(
     createStripeButton.addEventListener(
       "click",
       async () => {
+    if (imageUploadBlocksListingAction()) return;
         if (!form.reportValidity()) {
           return;
         }
@@ -3049,6 +3156,7 @@ previewButton.addEventListener(
 createLiveStripeButton.addEventListener(
   "click",
   async () => {
+    if (imageUploadBlocksListingAction()) return;
     const confirmed =
   window.confirm(
     "Create this product and price in LIVE Stripe? This will create real payment objects."
@@ -3175,6 +3283,7 @@ if (!confirmed) {
 saveChangesButton.addEventListener(
   "click",
   async () => {
+    if (imageUploadBlocksListingAction()) return;
     if (!originalProduct?.id) {
       setStatus(
         "Load an existing product with Edit Product before saving changes.",
@@ -3311,6 +3420,7 @@ const originalPrice =
     publishButton.addEventListener(
       "click",
       async () => {
+    if (imageUploadBlocksListingAction()) return;
         if (
           !currentProduct ||
           !currentProduct.stripeProductId ||
@@ -3350,6 +3460,7 @@ const originalPrice =
                 body: JSON.stringify({
                   product: {
                     ...currentProduct,
+                    images: splitLineList(imagesInput.value),
                     fulfillmentStatus: document.getElementById("fulfillment-status").value
                   }
                 })
@@ -3407,7 +3518,10 @@ showPreview(
     clearButton.addEventListener(
       "click",
       () => {
+    if (imageUploadBlocksListingAction()) return;
         form.reset();
+        resetManualPhotoSelection();
+        renderPrimaryImageSelector();
 
         document.getElementById("fulfillment-status").value =
   "available";
