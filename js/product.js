@@ -61,7 +61,18 @@
     }).format(amount);
   }
 
+  function commissionIsPrepaid(product) {
+    return product.commissionPrepaid === true ||
+      (Array.isArray(product.inventoryAppliedCheckoutSessions) &&
+        product.inventoryAppliedCheckoutSessions.length > 0);
+  }
+
   function publicAvailability(product) {
+    if (product.fulfillmentStatus === "pending") {
+      return commissionIsPrepaid(product)
+        ? { text: "Commission prepaid", className: "low" }
+        : { text: "Special commission — prepayment required", className: "" };
+    }
     const quantity = Number(product.inventory ?? 0);
 
     if (quantity <= 0) {
@@ -302,7 +313,12 @@
       yesNo(product.microwaveSafe)
     );
 
-    if (product.readyToShip === true) {
+    if (product.fulfillmentStatus === "pending") {
+      addDetail("Availability", commissionIsPrepaid(product)
+        ? "Commission prepaid — pending fulfillment"
+        : "Commission — full prepayment required");
+      addDetail("Lead time", product.leadTime || "To be agreed with the studio");
+    } else if (product.readyToShip === true) {
       addDetail(
         "Availability",
         "Ready to ship"
@@ -395,7 +411,10 @@
     (item) => item.id === productId
   );
 
-  if (existingItem) {
+  if (product.fulfillmentStatus === "pending" && commissionIsPrepaid(product)) return;
+  if (existingItem && product.fulfillmentStatus === "pending") {
+    existingItem.quantity = 1;
+  } else if (existingItem) {
     existingItem.quantity =
       Number(
         existingItem.quantity || 0
@@ -443,6 +462,16 @@
   }, 1400);
 }
   function configureCheckout(product) {
+    if (product.fulfillmentStatus === "pending") {
+      const prepaid = commissionIsPrepaid(product);
+      elements.buyButton.textContent = prepaid ? "Commission prepaid" : "Add to cart";
+      elements.buyButton.disabled = prepaid;
+      elements.checkoutNote.textContent = prepaid
+        ? "Payment has been received. Your commission is pending fulfillment."
+        : "Special commission: payment in full is required before production begins.";
+      elements.buyButton.onclick = prepaid ? null : () => addProductToCart(product);
+      return;
+    }
     const inventory =
       Number(product.inventory ?? 0);
 
@@ -567,9 +596,11 @@ if (inventory <= 0) {
     }
 
     const availability =
-      Number(product.inventory ?? 0) > 0
-        ? "https://schema.org/InStock"
-        : "https://schema.org/OutOfStock";
+      product.fulfillmentStatus === "pending"
+        ? (commissionIsPrepaid(product) ? "https://schema.org/SoldOut" : "https://schema.org/PreOrder")
+        : Number(product.inventory ?? 0) > 0
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock";
 
     const schema = {
       "@context": "https://schema.org",
