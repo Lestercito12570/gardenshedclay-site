@@ -78,7 +78,18 @@
     return FALLBACK_IMAGE;
   }
 
+  function commissionIsPrepaid(product) {
+    return product.commissionPrepaid === true ||
+      (Array.isArray(product.inventoryAppliedCheckoutSessions) &&
+        product.inventoryAppliedCheckoutSessions.length > 0);
+  }
+
   function getAvailability(product) {
+    if (product.fulfillmentStatus === "pending") {
+      return commissionIsPrepaid(product)
+        ? { label: "Commission prepaid", className: "sold-out" }
+        : { label: "Special commission — prepayment required", className: "" };
+    }
     const inventory = Number(product.inventory ?? 0);
 
     if (inventory <= 0 && product.leadTime) {
@@ -283,9 +294,9 @@ function renderCatalog(products) {
     return (
       product &&
       product.published === true &&
-      (
-        Number(product.inventory ?? 0) > 0 ||
-        Boolean(product.leadTime)
+      (product.fulfillmentStatus === "pending"
+        ? !commissionIsPrepaid(product)
+        : (Number(product.inventory ?? 0) > 0 || Boolean(product.leadTime))
       )
     );
   });
