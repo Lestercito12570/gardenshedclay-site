@@ -1849,7 +1849,7 @@
       },
       "images": [],
       "featured": false,
-      "published": true,
+      "published": false,
       "etsyListed": true,
       "stripeProductId": "prod_VjoOC9rucgPDPb",
       "stripePriceId": "price_1UiKloDTEEQD8p6Z9DXglaW7"
