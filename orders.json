@@ -125,6 +125,47 @@
       "shipping": 1500,
       "total": 11000,
       "currency": "USD"
+    },
+    {
+      "orderId": "gsc-cs_live_bgDaL5jho6V1MYIqQIXk7ZEz9vuX5hq1KD33GWti2uXcpw3T6NSyDOGFDb",
+      "stripeCheckoutSessionId": "cs_live_bgDaL5jho6V1MYIqQIXk7ZEz9vuX5hq1KD33GWti2uXcpw3T6NSyDOGFDb",
+      "stripePaymentIntentId": "pi_3Uo6pUDTEEQD8p6Z29ebQ116",
+      "orderDate": "2026-12-18T19:27:57.000Z",
+      "status": "pending-shipment",
+      "inventoryTracking": "pending",
+      "customer": {
+        "name": "Rachel Reed",
+        "email": "reedre@gmail.com"
+      },
+      "shippingAddress": {
+        "city": "Smyrna",
+        "country": "US",
+        "line1": "1903 Haven Park Cir SE",
+        "line2": null,
+        "postal_code": "30080",
+        "state": "GA"
+      },
+      "shippingRecipient": "Rachel Reed",
+      "items": [
+        {
+          "stripePriceId": "price_1UnqGDDTEEQD8p6ZhBPNW7Vp",
+          "name": "Rounded White Speckled Mugs",
+          "quantity": 1,
+          "unitAmount": 5000,
+          "amountTotal": 5000
+        },
+        {
+          "stripePriceId": "price_1U3dxUDTEEQD8p6ZT4cYH4IQ",
+          "name": "Celadon Ceramic Container - Elegant Rustic Modern Storage Solution",
+          "quantity": 1,
+          "unitAmount": 1500,
+          "amountTotal": 1500
+        }
+      ],
+      "subtotal": 6500,
+      "shipping": 2100,
+      "total": 8600,
+      "currency": "USD"
     }
   ]
 }
